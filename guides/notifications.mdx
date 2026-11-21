@@ -1,0 +1,100 @@
+---
+title: "Notifications"
+description: "Choose which workflow events send email, and who gets each one."
+---
+
+Every workflow notification belongs to an **event**, such as **Request Approved** or **Run Failed**. Each event has its own settings:
+
+- whether it sends email at all;
+- which people from the request or run get it: the requestor, the approvers and the workflow's Admins, each on or off;
+- **additional recipients**: members, groups and email addresses you add.
+
+You decide every recipient. For example, **Run Failed** can email the on-call group and not the person who submitted the request. Email is the only channel.
+
+## Open the settings
+
+Open the workflow, then **Settings → Notifications**. Events are grouped into **Request lifecycle** and **Execution lifecycle**. Each row shows the event, who gets it and an on/off switch. Expand an event to change its recipients.
+
+Change as many events as you like, then select **Save Changes**. Nothing is saved until you do.
+
+## Events
+
+| Event | Sent when | On by default | Default recipients |
+|---|---|:-:|---|
+| **Request Submitted** | Someone submits a request that needs approval, or updates one | Yes | Approvers |
+| **Request Approved** | A request is fully approved | Yes | Requestor |
+| **Request Rejected** | A request is rejected | Yes | Requestor |
+| **Request Cancelled** | A request is cancelled before it runs | No | Approvers and requestor |
+| **Run Started** | A runner starts a run | No | Requestor |
+| **Run Completed** | A run succeeds | Yes | Requestor |
+| **Run Failed** | A run fails or times out | Yes | Requestor |
+| **Run Cancelled** | A run is cancelled, or its [approval step](/guides/approval-steps) expires | No | Requestor |
+| **Run Awaiting Approval** | A run stops at an approval step | Yes | Approvers |
+
+Job workflows only have the execution events. **Run Started** isn't sent again when a run resumes after an approval step. Whoever cancels a request or a run doesn't get the **Cancelled** email about it.
+
+Bentra doesn't email when changes are requested on a request or when someone comments.
+
+## People from the request or run
+
+Bentra works these people out each time it sends an email, so the list stays current. Turn off anyone who shouldn't get an event's email. **Default** marks the ones an event starts with.
+
+| Recipient | Who it is |
+|---|---|
+| **Requestor** | The person who submitted the request. On a job it's labelled **Triggered by**: the person who started the run by hand or through the API. Scheduled runs have nobody. |
+| **Approvers** | The request's [designated approvers](/guides/requests-and-approvals#designated-approvers). With none, **Request Submitted** goes to the workflow's Admins, and **Run Awaiting Approval** to its Admins and Editors. |
+| **Workflow Admins** | Everyone with the Admin role on the workflow, directly or through a group. Off by default on every event. |
+
+On job workflows, **Approvers** is only offered on **Run Awaiting Approval**.
+
+Only active members of the organization get these emails: someone who has left is skipped. Admins and Editors count only while they're in the workflow's workspace.
+
+## Additional recipients
+
+Under **Additional recipients**, select **Add users or email addresses** and choose any of:
+
+- **Members** of the organization;
+- **Groups**: everyone in the group gets the email, including members of groups nested inside it and people who join later. Bentra reads the group when it sends each email;
+- **Email addresses**, such as a team mailing list.
+
+Each address gets one email per event, however many ways it qualifies.
+
+### Who you can add
+
+| Recipient | Plan |
+|---|---|
+| Members and groups | Every plan |
+| Addresses at a domain your organization [verified for single sign-on](/authentication/setup-sso#1-add-and-verify-your-domains) | Every plan |
+| Any other email address | Business and Enterprise |
+
+The plan is checked when an address is first added. After a downgrade, or once a domain is no longer verified, those addresses stay listed but stop getting mail.
+
+### Limits
+
+- At most **20** additional recipients per event.
+- At most **50** different email addresses outside the organization, across all of its workflows. Add a member or a group instead.
+
+## What the email says
+
+Every email names the event and the workflow, links to the request or run, and says why the recipient gets it, for example "you can approve it".
+
+- **Members** get the full email: who submitted it, the run's error message, and an approval step's message.
+- **Outside addresses** get a shorter one, without those details. The link needs someone to sign in.
+
+A requester who opens the link lands on the request in the [portal](/guides/request-portal).
+
+Emails go out within about a minute of the event.
+
+## Who can change notifications
+
+Changing notifications needs the Editor or Admin role on the workflow, the same as its other form settings. Anyone who can see the workflow can read them through the API. See [Permissions](/guides/permissions#workflow-roles). An archived workflow's notifications can't be changed until it's restored.
+
+Every change is recorded in the organization's audit log.
+
+To change notifications from code, see [`GET` and `PUT workflows/{id}/notifications/`](/reference/api/workflows#notifications), or use the MCP tools `get_workflow_notifications` and `update_workflow_notifications`.
+
+## Related
+
+- [Requests and approvals](/guides/requests-and-approvals)
+- [Approval steps](/guides/approval-steps)
+- [Members and groups](/guides/members-and-groups)

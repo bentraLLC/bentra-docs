@@ -61,14 +61,13 @@ The workspace's URL comes from its name, so names must be unique within the orga
 
 ### Add people to a workspace
 
-Switch to the workspace, then open **Settings → Members** (under **Workspace**). Workspace owners, and organization owners and admins, can:
+Switch to the workspace, then open **Settings → Members** (under **Workspace**). Or open **Settings → Workspaces** and select the workspace: owners and admins see every workspace there, and a workspace owner sees the workspaces they own. Workspace owners, and organization owners and admins, can:
 
-- add a person: select **Add Member**, then on the **User** tab enter their **Username** and pick a **Role**: **Owner** or **Member**;
-- add a group: on the **Group** tab, pick the group and a **Role**. The group's members are in the workspace for as long as they're in the group, including people who join it later and members synced from your identity provider. Groups are listed in the **Groups** table, where you can change their role or **Remove** them;
-- change someone's role in their row;
+- add people and groups: select **Add Members**, search on the **User** and **Group** tabs, pick as many as you need and a **Role** for all of them: **Owner** or **Member**. Anyone already in the workspace keeps their role. A group's members are in the workspace for as long as they're in the group, including people who join it later, members of groups nested inside it, and members synced from your identity provider;
+- change a person's or a group's role in their row;
 - remove someone with **Remove**. They stay in the organization.
 
-Requesters can't join workspaces.
+People are listed under **Members** and groups under **Groups**. Requesters can't join workspaces.
 
 ### Rename or delete a workspace
 
@@ -81,7 +80,7 @@ The default workspace can't be deleted. A workspace that owns a connector or var
 
 ## Groups
 
-A group is a named set of organization members. Use groups to give workflow roles and to make a set of people approvers, so access follows group membership. See [how groups are used](/guides/permissions#groups).
+A group is a named set of organization members, and can contain other groups. Use groups to give workflow roles and workspace access, to make a set of people approvers, and to choose who gets [notifications](/guides/notifications), so access follows group membership. See [how groups are used](/guides/permissions#groups).
 
 ### Create a group
 
@@ -91,9 +90,19 @@ Owners and admins open **Settings → Groups** and select **Create Group**. Ente
 
 Open the group from **Settings → Groups**. A group's owners, and organization owners and admins, can manage it.
 
-- On the **Members** tab, select **Add Member**, choose a user and a **Role**: **Member** or **Owner**.
+- On the **Members** tab, select **Add Member**. Search and pick any number of people on the **User** tab and groups on the **Group** tab, with a **Role** for the people: **Member** or **Owner**. Groups are always added as members.
 - **Make Owner** promotes a member. Owners can add and remove members and owners, rename the group and delete it.
 - **Remove** takes someone out of the group; **Remove owner** removes an owner. A group always keeps at least one owner.
+
+### Groups inside groups
+
+A group can be a member of another group in the same organization. Membership carries through: if **On-call** is a member of **Platform**, everyone in On-call, and in any group inside On-call, counts as a member of Platform wherever Platform is used, for workspace access, workflow roles, approvers, maintainers and notifications.
+
+- A group's **Groups** card lists the groups nested in it. **Remove** takes a nested group out; its people stay in it.
+- Member counts include everyone in nested groups, counted once.
+- Groups can be members but never owners. Ownership is always a person.
+- A group can't contain itself, directly or through another group. Bentra refuses an addition that would make a loop.
+- A group synced from your identity provider can be nested inside a Bentra group, but nothing can be added to a synced group.
 
 ### Use a group
 
@@ -107,7 +116,7 @@ On the group's **Settings** tab, select **Delete group** and type the group's na
 
 ### Groups from your identity provider
 
-If your organization syncs groups from its identity provider through directory sync (SCIM, on Enterprise, rolling out), a synced group's name and members follow the IdP. Change them there; Bentra shows them read-only. You can still use a synced group for workspace access, workflow roles and approvers.
+If your organization syncs groups from its identity provider through [Directory Sync](/authentication/setup-sso#4-directory-sync-optional) (SCIM, on Enterprise), a synced group's name and members follow the IdP. Change them there; Bentra shows them read-only, marked **Synced**, and you can't add people or groups to them or delete them. You can still use a synced group for workspace access, workflow roles, approvers and notifications, and nest it inside a Bentra group.
 
 ## Related
 

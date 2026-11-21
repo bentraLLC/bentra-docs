@@ -22,10 +22,16 @@ The organization's details, its members and invitations, workspaces and who is i
 | `DELETE` | `workspaces/{slug}/` | `delete:workspaces` | `delete_workspace` |
 | `GET` | `workspaces/{slug}/members/` | `read:org` | `list_workspace_members` |
 | `POST` | `workspaces/{slug}/members/` | `manage:members` | `add_workspace_member` |
+| `GET` | `workspaces/{slug}/members/candidates/` | `read:org` | — |
 | `PATCH` | `workspaces/{slug}/members/{id}/` | `manage:members` | `change_workspace_member_role` |
 | `DELETE` | `workspaces/{slug}/members/{id}/` | `remove:members` | `remove_workspace_member` |
+| `GET` | `workspaces/{slug}/groups/` | `read:org` | `list_workspace_groups` |
+| `PATCH` | `workspaces/{slug}/groups/{id}/` | `manage:members` | — |
+| `DELETE` | `workspaces/{slug}/groups/{id}/` | `remove:members` | — |
 | `GET` | `groups/` | `read:org` | `list_groups` |
 | `GET` | `groups/{id}/` | `read:org` | `get_group` |
+| `GET` | `groups/{id}/members/` | `read:org` | `list_group_members` |
+| `GET` | `groups/{id}/candidates/` | `read:org` | — |
 | `POST` | `groups/` | `manage:members` | `create_group` |
 | `PATCH` | `groups/{id}/` | `manage:members` | `update_group` |
 | `DELETE` | `groups/{id}/` | `manage:members` | `delete_group` |
@@ -140,31 +146,66 @@ Workspaces are addressed by slug. Organization admins (`org.manage_workspaces`) 
 
 ### Workspace members
 
-**Permission:** `workspace.manage_members` on that workspace: its owners, and organization owners and admins. Workspace roles: `owner`, `member`. Requesters can't join workspaces.
+**Permission:** `workspace.manage_members` on that workspace: its owners, and organization owners and admins (who don't need to be in it). Workspace roles: `owner`, `member`. Requesters can't join workspaces.
 
-- `GET workspaces/{slug}/members/` → `{"success": true, "members": [{"id", "user_id", "username", "email", "role"}]}`
-- `POST workspaces/{slug}/members/` with `{"user": "bob", "role": "member"}` → `201`, or `409` if already a member. With `{"group": "Platform", "role": "member"}` it gives the group access to the workspace and returns `201` with `{"success": true, "group": {"id", "name", "role"}}`. Access follows the group's membership; group members aren't listed under `members`.
+- `GET workspaces/{slug}/members/`: the people who are members directly, paginated; `?q=` matches username or email. Each is `{"id", "user_id", "username", "email", "role"}`. People who are in the workspace through a group aren't listed here.
+- `POST workspaces/{slug}/members/` adds people and groups in one call, all or nothing:
+
+    ```json
+    {"users": ["bob", "dana@example.com"], "groups": ["Platform"], "role": "member"}
+    ```
+
+    `users` are ids, usernames or emails of members of the organization; `groups` are group ids or names. Anyone already in the workspace keeps their role. A group's access follows its membership, nested groups included. **Response** `201`: `{"success": true, "added_users": 2, "added_groups": 1}`, counting only the new ones. **Errors:** `400` when nothing is chosen, more than 100 at once, or an unknown role; `404` with `missing_users` or `missing_groups` for anyone who isn't in the organization (requesters are reported as missing).
+- `GET workspaces/{slug}/members/candidates/?kind=user|group&q=`: who can still be added (see [candidates](#candidates)).
 - `PATCH workspaces/{slug}/members/{id}/` with `{"role": "owner"}`.
 - `DELETE workspaces/{slug}/members/{id}/` → `204`. They stay in the organization.
+
+### Workspace groups
+
+- `GET workspaces/{slug}/groups/`: groups with access to the workspace, paginated; `?q=` matches the name. Each is `{"id", "group_id", "name", "role", "member_count"}`.
+- `PATCH workspaces/{slug}/groups/{id}/` with `{"role": "owner"}` changes the group's role. `{id}` is the access `id` from the list.
+- `DELETE workspaces/{slug}/groups/{id}/` removes the group's access → `204`.
+
+Same permission as workspace members.
 
 ---
 
 ## Groups
 
-Groups collect organization members. A group can be a workflow's [approver](/reference/api/workflow-access#approvers), hold a [workflow role](/reference/api/workflow-access#roles), and be given access to workspaces.
+Groups collect organization members, and can contain other groups. A group can be a workflow's [approver](/reference/api/workflow-access#approvers), hold a [workflow role](/reference/api/workflow-access#roles), be given access to workspaces and receive [notifications](/reference/api/workflows#notifications).
 
 Who can manage a group: organization admins (`org.manage_groups`) and the group's own owners. Only organization admins can create groups and grant them workspace access through `groups/{id}/workspaces/`. Workspace owners can add a group to their workspace through [`workspaces/{slug}/members/`](#workspace-members).
 
-### `GET groups/` and `GET groups/{id}/`
+**Nested groups.** A group can be a member of another group in the same organization. Membership is transitive: everyone in a nested group, at any depth, counts as a member of the outer group everywhere it's used. Groups are only ever members, never owners. Adding a group that would make a loop (the group itself, or a group it's already inside) is a `409`. A group synced from your identity provider (`directory_managed: true`) can be nested in another group, but its own members, name and nested groups follow the directory: adding to it or deleting it is a `409`.
 
-**Permission:** `org.view_members`. The detail includes owners, members and workspace access:
+### `GET groups/`
+
+**Permission:** `org.view_members`. Paginated; `?q=` matches the name.
 
 ```json
-{"id": "…", "name": "Platform", "description": "", "member_count": 3, "created_at": "…",
- "owners": [{"id": "…", "user_id": 1, "username": "alice", "email": "alice@acme.com"}],
- "members": [{"id": "…", "user_id": 7, "username": "bob", "email": "bob@acme.com"}],
+{"count": 1, "next": null, "previous": null,
+ "results": [{"id": "…", "name": "Platform", "description": "", "member_count": 7,
+              "directory_managed": false, "created_at": "…"}]}
+```
+
+`member_count` counts each person once, across the group and every group nested in it.
+
+### `GET groups/{id}/`
+
+The group with its owners, nested groups and workspace access. Its people are listed by `GET groups/{id}/members/`.
+
+```json
+{"id": "…", "name": "Platform", "description": "", "member_count": 7, "directory_managed": false,
+ "created_at": "…",
+ "owners": [{"id": "…", "user_id": 1, "username": "alice", "email": "alice@example.com"}],
+ "direct_member_count": 3,
+ "member_groups": [{"id": "…", "name": "On-call", "directory_managed": false, "member_count": 4}],
  "workspaces": [{"id": "…", "workspace": "data", "workspace_name": "Data", "role": "member"}]}
 ```
+
+### `GET groups/{id}/members/`
+
+The group's direct members, paginated; `?q=` matches username, email or name. Each is `{"id", "user_id", "username", "email"}`. Members of nested groups are listed on those groups.
 
 ### `POST groups/`
 
@@ -176,8 +217,39 @@ Rename, change the description, or delete. Deleting a group removes the approver
 
 ### Members and owners
 
-`POST groups/{id}/members/`, `groups/{id}/members/remove/`, `groups/{id}/owners/` or `groups/{id}/owners/remove/` with `{"user": "bob"}`. Each returns the updated group. A group keeps at least one owner (`400`).
+Each returns `{"success": true, "group": {…}}` with the group's detail.
+
+- `POST groups/{id}/members/` adds people and groups, all or nothing:
+
+    ```json
+    {"users": ["bob", "dana@example.com"], "groups": ["On-call"]}
+    ```
+
+    `users` are ids, usernames or emails of organization members; `groups` are ids or names. At most 100 at once. `404` with `missing_users` or `missing_groups` for any that aren't found; `409` for a loop or a synced group.
+- `POST groups/{id}/members/remove/` with `{"user": "bob"}` or `{"group": "On-call"}` removes one.
+- `POST groups/{id}/owners/` with `{"users": ["bob"]}` adds owners. Groups can't be owners.
+- `POST groups/{id}/owners/remove/` with `{"user": "bob"}`. A group keeps at least one owner (`400`).
 
 ### Workspace access
 
-`POST groups/{id}/workspaces/` with `{"workspace": "data", "role": "member"}` grants access, or changes the role if already granted. `POST groups/{id}/workspaces/remove/` with `{"workspace": "data"}` takes it away. Organization admins only.
+`POST groups/{id}/workspaces/` with `{"workspaces": ["data", "ml"], "role": "member"}` grants access to each workspace (slugs or ids), or sets the role where the group already has access. All or nothing: `404` with `missing_workspaces` for any not found. `POST groups/{id}/workspaces/remove/` with `{"workspace": "data"}` takes it away. Organization admins only.
+
+### Candidates
+
+`GET groups/{id}/candidates/` lists what can be added to the group:
+
+| `kind` | Lists |
+|---|---|
+| `user` (default) | Organization members who aren't yet members or owners of the group. |
+| `group` | Groups that can be nested in it without making a loop. |
+| `workspace` | Workspaces the group has no access to yet. Organization admins only. |
+
+`?q=` searches and `?page=` pages, at most 20 results a page. Needs permission to manage the group. [`workspaces/{slug}/members/candidates/`](#workspace-members) works the same way with `kind=user` or `group`.
+
+```json
+{"count": 1, "next": null, "previous": null,
+ "results": [{"id": "5d0e…", "kind": "group", "label": "On-call", "meta": "4 members",
+              "directory_managed": false}]}
+```
+
+A `user` result is `{"id", "kind": "user", "label", "meta", "username"}`, where `label` is the person's name and `meta` their email; a `workspace` result is `{"id", "kind": "workspace", "label", "meta", "slug"}`.

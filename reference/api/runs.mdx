@@ -25,10 +25,16 @@ Starts a job now.
 **Permission:** `workflow.execute`. The job must be active with API triggering on, otherwise `409`.
 
 ```json
-{"runtime_variables": {"DRY_RUN": "true"}}
+{"runtime_variables": {"DRY_RUN": true, "REPLICAS": 3, "REGION": "eu-west-1",
+                       "TAGS": {"team": "platform"}}}
 ```
 
-`runtime_variables` become environment variables for this run only.
+`runtime_variables` are inputs for this run only. Each value keeps its type: text, a number, `true` or `false`, or a list or object of those (`null` isn't allowed). Steps get each one as an environment variable named after the key in upper case, and with its type as `inputs.<key>` in `if:` conditions and in `bento_inputs.json` (see [Form inputs](/reference/workflow-syntax#form-inputs)).
+
+- Keys are letters, digits and underscores, not starting with a digit, up to 128 characters.
+- At most 100 variables, each value up to 8,192 characters (lists and objects counted as JSON).
+
+Anything else is a `400` with the reason in `error`.
 
 **Response** `201`:
 

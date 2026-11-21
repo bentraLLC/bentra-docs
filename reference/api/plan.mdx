@@ -30,7 +30,8 @@ Every member can read it. `license_key` is only included for callers with `org.m
   ],
   "limits": {"max_orgs": 1, "max_users": 10, "max_workflows": null, "max_runners": 5,
              "max_runner_pools": 1, "max_active_schedules": 20, "max_runs_per_month": 5000,
-             "log_retention_days": 14, "api_requests_per_minute": …, "max_concurrent_runs": …},
+             "log_retention_days": 14, "audit_retention_days": 90, "api_requests_per_minute": 1200,
+             "max_concurrent_runs": 5},
   "limits_base": {"max_runners": 3},
   "usage": {"users": 6, "workflows": 12, "runs_this_month": 1200, "active_schedules": 4,
             "runners": 3, "runner_pools": 1, "orgs": 1,
@@ -73,7 +74,7 @@ Organizations that share this organization's account. Needs `org.manage_settings
 
 | Status | `code` | When |
 |---|---|---|
-| `402` | `plan_required` | A feature isn't on the plan: the portal API, branding changes, `portal_enabled`, requester invitations, `jit_role: requester` (Team and above), and SSO (Enterprise). The body names `feature` and the `plan` that includes it. |
+| `402` | `plan_required` | A feature isn't on the plan: the portal API, branding changes, `portal_enabled`, requester invitations, `jit_role: requester` (Team and above), notification recipients outside your organization and its verified domains (Business and above), and SSO (Enterprise). The body names `feature` and the `plan` that includes it. |
 | `409` | `plan_limit_reached` | Submissions and triggers once the month's runs are used, or restoring an archived workflow at the workflow limit. |
 | `400` | | Creating a workflow at the workflow limit (`errors.name`), or saving a schedule over the schedule limit. |
 | `409` | | Inviting a member at the user limit. |

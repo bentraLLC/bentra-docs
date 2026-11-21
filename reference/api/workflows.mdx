@@ -12,6 +12,9 @@ A workflow is either a **request** workflow (people submit a form, optionally ap
 | `PATCH` | `workflows/{id}/` | `edit:workflows` | `update_workflow` |
 | `GET` | `workflows/{id}/settings/` | `read:workflows` | `get_workflow_settings` |
 | `PATCH` | `workflows/{id}/settings/` | `edit:workflows` | `update_workflow_settings` |
+| `GET` | `workflows/{id}/notifications/` | `read:workflows` | `get_workflow_notifications` |
+| `PUT` | `workflows/{id}/notifications/` | `edit:workflows` | `update_workflow_notifications` |
+| `GET` | `workflows/{id}/notifications/candidates/` | `edit:workflows` | — |
 | `POST` | `workflows/{id}/status/` | `edit:workflows` | `set_workflow_status` |
 | `DELETE` | `workflows/{id}/` | `delete:workflows` | `delete_workflow` |
 | `GET` | `workflows/{id}/form/` | `read:workflows` | `get_form` |
@@ -175,7 +178,7 @@ Changing any `source` field queues a sync: the new settings take effect once it 
 
 ## `GET workflows/{id}/settings/`
 
-Intake, approval and notification settings for request workflows; trigger channels and schedule for jobs.
+Intake, approval and appearance settings for request workflows; trigger channels and schedule for jobs. Notifications have [their own endpoints](#notifications).
 
 <Tabs>
 <Tab title="Request workflow">
@@ -190,15 +193,15 @@ Intake, approval and notification settings for request workflows; trigger channe
     "form_visibility": "this_workspace",
     "portal_enabled": false,
     "icon": "file-text",
-    "category": "other",
+    "categories": [{"id": "3f0c…", "name": "Infrastructure", "icon": "server"}],
+    "form_theme": "brand",
+    "form_background": "default",
+    "form_surface": "white",
+    "form_decoration": "none",
     "require_approvers": true,
     "required_approvals": 2,
     "auto_deploy_on_approval": true,
-    "notify_submission": true,
-    "notify_approval": true,
-    "notify_rejection": true,
-    "notify_completion": true,
-    "notify_failure": true
+    "allow_self_approval": false
   }
 }
 ```
@@ -234,16 +237,104 @@ Changes only the settings you send. Sending a setting of the other workflow type
 | `form_visibility` | request | `this_workspace`, `all_workspaces`, or `selected_workspaces` ([share list](/reference/api/workflow-access#form-visibility)). |
 | `portal_enabled` | request | Listed in the organization's request portal. |
 | `icon` | request | Lucide icon on the form's card: `file-text`, `cloud`, `server`, `database`, `layout-grid`, `shield`, `lock`, `users`, `code-xml`, `git-branch`, `key-round`, `zap`. |
-| `category` | request | Request portal category, independent of the icon: `access`, `infrastructure`, `data`, `developer_tools`, `security`, `operations`, `people`, `other` (default). |
+| `categories` | request | The form's categories, as a list of category ids: `[]` for none. Replaces the whole list. The organization keeps its own list ([form categories](/reference/api/organization#form-categories)); an unknown id is a `400`. `GET` returns each as `{"id", "name", "icon"}`, in the organization's order. |
+| `form_theme`, `form_background`, `form_surface`, `form_decoration` | request | How the form looks. `form_theme`: `brand` (default, follows the portal's accent colour), `emerald`, `lavender`, `neutral`. `form_background`: `default`, `tinted`, `gradient`. `form_surface`: `white`, `tinted`. `form_decoration`: `none`, `subtle`. |
 | `require_approvers` | request | Requests need approval before they run. |
 | `required_approvals` | request | 1–20 approvals. Approvers are set on [Workflow access](/reference/api/workflow-access#approvers). |
 | `auto_deploy_on_approval` | request | Run as soon as approved. |
-| `notify_*` | request | Email notifications. |
+| `allow_self_approval` | request | Let the submitter approve their own request. Off by default. |
 | `manual_trigger_enabled`, `api_enabled` | job | Trigger channels. |
 | `schedule` | job | `{"enabled": true, "cron": "0 3 * * *", "timezone": "Europe/London"}`. At least 5 minutes apart. |
 | `description` | both | |
 
-The intake channels only apply while the workflow is `active`.
+The intake channels only apply while the workflow is `active`. Turning on `portal_enabled` without the portal on your plan is a `402` `plan_required`.
+
+## Notifications
+
+Each notification event of the workflow, whether it's on, who it goes to and its additional recipients. See [Notifications](/guides/notifications) for what each event and recipient means.
+
+**Permission:** reading needs access to the workflow (`workflow.view`); changing needs `workflow.manage_form_settings` (Editor or Admin).
+
+### `GET workflows/{id}/notifications/`
+
+```json
+{
+  "workflow_type": "request",
+  "sections": [
+    {"key": "request", "label": "Request lifecycle", "description": "Events in the request form and approval process."},
+    {"key": "execution", "label": "Execution lifecycle", "description": "Events in the workflow's runs."}
+  ],
+  "events": [
+    {
+      "key": "run_failed",
+      "section": "execution",
+      "label": "Run Failed",
+      "description": "Sent when a run fails or times out.",
+      "enabled": true,
+      "default_enabled": true,
+      "rules": [
+        {"rule": "requestor", "label": "Requestor", "reason": "The person who submitted the request.", "enabled": true, "default": true},
+        {"rule": "approvers", "label": "Approvers", "reason": "The request's approvers.", "enabled": false, "default": false},
+        {"rule": "workflow_admins", "label": "Workflow Admins", "reason": "Everyone with the Admin role on this workflow, directly or through a group.", "enabled": false, "default": false}
+      ],
+      "recipients": [
+        {"id": "7", "kind": "user", "label": "Bob Lee", "meta": "bob@example.com", "username": "bob", "external": false},
+        {"id": "5d0e…", "kind": "group", "label": "On-call", "meta": "4 members", "directory_managed": false, "external": false},
+        {"id": "alerts@example.com", "kind": "email", "label": "alerts@example.com", "meta": "Outside address", "external": true}
+      ]
+    }
+  ]
+}
+```
+
+Event keys: `request_submitted`, `request_approved`, `request_rejected`, `request_cancelled` (request workflows only), `run_started`, `run_completed`, `run_failed`, `run_cancelled`, `run_approval_needed`. `rules` lists only the rules the event can use: on a job, `approvers` appears only on `run_approval_needed`. A group's `meta` counts its members, including nested groups.
+
+### `PUT workflows/{id}/notifications/`
+
+Replaces the events you send; events you leave out are unchanged. All or nothing.
+
+```json
+{
+  "events": [
+    {
+      "key": "run_failed",
+      "enabled": true,
+      "rules": {"requestor": false, "workflow_admins": true},
+      "recipients": {"users": ["bob"], "groups": ["On-call"], "emails": ["alerts@example.com"]}
+    }
+  ]
+}
+```
+
+| Field | Notes |
+|---|---|
+| `key` | An event of this workflow. Each event at most once. |
+| `enabled` | `true` or `false`. Required. |
+| `rules` | Required. `requestor`, `approvers`, `workflow_admins`: `true` or `false`. A rule left out is off. |
+| `recipients` | The event's whole list of additional recipients: `users` (id, username or email of a member), `groups` (id or name), `emails`. Omitted or `{}` clears them. At most 20 per event. |
+
+**Response** `200`: the same body as `GET`.
+
+**Errors** (`{"error", "code", "fields"}`, where `fields` maps an event key to its problem):
+
+| Status | When |
+|---|---|
+| `400` | No `events`, an unknown or repeated event key, `enabled` or `rules` missing or not booleans, a rule the event can't use turned on, an invalid email address, or more than 20 recipients on an event. |
+| `402` | `plan_required`: an email address outside your organization and its verified domains, on a plan before Business. |
+| `403` | You can't change this workflow's notifications. |
+| `404` | A user or group isn't in the organization; the body lists `missing_users` or `missing_groups`. |
+| `409` | The organization would notify more than 50 addresses outside it. |
+| `503` | Bentra couldn't check your verified domains. Try again. |
+
+### `GET workflows/{id}/notifications/candidates/`
+
+Members and groups that can be added. `?kind=user` (default) or `?kind=group`, `?q=` to search (username, email or name; group name), `?page=`. At most 20 a page. Needs `workflow.manage_form_settings`.
+
+```json
+{"count": 2, "next": null, "previous": null,
+ "results": [{"id": "7", "kind": "user", "label": "Bob Lee", "meta": "bob@example.com", "username": "bob"},
+             {"id": "9", "kind": "user", "label": "dana", "meta": "dana@example.com", "username": "dana"}]}
+```
 
 ## `POST workflows/{id}/status/`
 

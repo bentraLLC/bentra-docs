@@ -73,17 +73,24 @@ Anything that takes or mints a secret stays in the UI: adding VCS connectors or 
 
 **Success.** Writes return `{"success": true, ...}` with the changed object, `201` on create. Deletes return `204` or `{"success": true}`.
 
-**Errors.**
+**Errors.** An error has a message and a `code`, and field problems under `fields`:
 
-| Status | Meaning | Body |
+```json
+{"error": "Enter a name.", "code": "invalid", "fields": {"name": ["Enter a name."]}}
+```
+
+Some workflow and request endpoints still answer `{"success": false, "error": "..."}` or `{"success": false, "errors": {"field": "message"}}`. Check the HTTP status first.
+
+| Status | Meaning | Usual `code` |
 |---|---|---|
-| `400` | Invalid input | `{"success": false, "errors": {"field": "message"}}` or `{"success": false, "error": "..."}` |
-| `401` | Missing, revoked or expired token | `{"detail": "..."}` |
-| `403` | Missing scope or permission | `{"detail": "..."}` or `{"success": false, "error": "..."}` |
-| `404` | Doesn't exist, or you can't see it | `{"detail": "Not found."}` |
-| `409` | Not allowed in the object's current state (e.g. workflow paused) | `{"success": false, "error": "...", "code": "..."}` |
-| `429` | Rate limited | `{"detail": "..."}` |
-| `502` | The VCS provider returned an error | `{"success": false, "error": "..."}` |
+| `400` | Invalid input | `invalid` |
+| `401` | Missing, revoked or expired token | `authentication_failed` or `not_authenticated` |
+| `402` | Not on your plan | `plan_required`, with `feature` and the `plan` that includes it |
+| `403` | Missing scope or permission | `forbidden` or `permission_denied` |
+| `404` | Doesn't exist, or you can't see it | `not_found` |
+| `409` | Not allowed in the object's current state (e.g. workflow paused), or a limit reached | `conflict`, or a specific one such as `plan_limit_reached` |
+| `429` | Rate limited | `throttled` |
+| `502` | The VCS provider returned an error | `upstream_error` |
 
 **Naming people and groups.** Where a body takes a `user`, pass a user id, username or email of a member of the organization. Where it takes a `group`, pass the group's id or name.
 

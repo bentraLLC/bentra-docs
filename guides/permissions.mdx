@@ -96,20 +96,21 @@ Only people in the workflow's workspace, directly or through a group, and groups
 
 ### Groups
 
-A **group** is a named set of organization members. Each group has **owners** and **members**:
+A **group** is a named set of organization members. Each group has **owners** and **members**, and its members can include other groups: everyone in a nested group counts as a member wherever the outer group is used. See [Groups inside groups](/guides/members-and-groups#groups-inside-groups).
 
 - Organization owners and admins create groups and can manage any group.
 - A group's owners can add and remove its members and owners, rename it and delete it. The creator is the first owner, and a group always keeps at least one.
 
-Groups are used in three places:
+Groups are used in four places:
 
 | Use | How membership is followed |
 |---|---|
 | **Workflow role** (Settings → Permissions → Add Permission → Group) | Live. Joining or leaving the group changes access straight away. |
 | **Approver group** (Settings → Request Settings → Add Approver → Group) | Read when each request is submitted. People who join later approve later requests. |
-| **Workspace access** (Settings → Members → Add Member → Group, or the group's **Workspaces** tab) | Live. The group's members are in the workspace, with the group's Owner or Member role, for as long as they're in the group. |
+| **Workspace access** (Settings → Members → Add Members → Group, or the group's **Workspaces** tab) | Live. The group's members are in the workspace, with the group's Owner or Member role, for as long as they're in the group. |
+| **Notification recipient** (Settings → Notifications → an event → Add users or email addresses) | Read when each email is sent. Everyone in the group gets it. |
 
-If your organization syncs groups from its identity provider through directory sync (SCIM, on Enterprise, rolling out), a synced group's members and name follow the IdP and can't be edited in Bentra. You can still use it for workspace access, workflow roles and approvers, and access follows the IdP.
+If your organization syncs groups from its identity provider through directory sync (SCIM, on Enterprise), a synced group's members and name follow the IdP and can't be edited in Bentra. You can still use it for workspace access, workflow roles and approvers, and access follows the IdP.
 
 ### Approvers
 
@@ -194,7 +195,7 @@ On each workflow, give the owning team's group **Editor** and the team lead **Ad
 For workflows that change production, add `prod-approvers` as the approver group and set **Required Approvals** to 2, so someone other than the submitter always reviews. For staging, add `staging-approvers` with 1 required approval. For development, turn **Require Approvals** off.
 </Step>
 <Step title="Portal">
-Publish the forms other employees need, such as access requests or a new sandbox, with **Show in request portal**. Put each under a clear category, brand the portal with your logo and colour, and share the portal link internally.
+Publish the forms other employees need, such as access requests or a new sandbox, with **Show in request portal**. File each under clear [categories](/guides/request-portal#manage-categories), brand the portal with your logo and colour, and share the portal link internally.
 </Step>
 </Steps>
 

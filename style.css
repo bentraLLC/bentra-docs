@@ -215,12 +215,14 @@ html.dark .bt-fp {
   padding: 24px;
 }
 
-/* Six columns: attributes.width puts halves (3) and thirds (2) side by side. Below 600px of
-   form width every field is full width again, as in the app. */
+/* Six columns: attributes.width puts halves (3) and thirds (2) side by side. Columns follow the
+   form's width, as in the app: above 640px thirds 3-up and halves 2-up, 561px to 640px both
+   2-up, 560px or less one field per row. Each field spans two rows of the grid (head, control)
+   as a subgrid, so every control in a row starts on the same line whatever its label's length. */
 .bt-fp-fields {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 24px 16px;
+  gap: 0 16px;
   container: bt-fp-fields / inline-size;
 }
 
@@ -237,7 +239,13 @@ html.dark .bt-fp {
   grid-column: span 2;
 }
 
-@container bt-fp-fields (max-width: 600px) {
+@container bt-fp-fields (max-width: 640px) {
+  .bt-fp-fields > .bt-fp-field.is-third {
+    grid-column: span 3;
+  }
+}
+
+@container bt-fp-fields (max-width: 560px) {
   .bt-fp-fields > .bt-fp-field.is-half,
   .bt-fp-fields > .bt-fp-field.is-third {
     grid-column: 1 / -1;
@@ -248,7 +256,7 @@ html.dark .bt-fp {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: 12px 0 -12px;
+  margin: 12px 0;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.025em;
@@ -268,9 +276,23 @@ html.dark .bt-fp {
 }
 
 .bt-fp-field {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  margin-bottom: 24px;
+}
+
+.bt-fp-head {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  margin-bottom: 8px;
+  min-width: 0;
+}
+
+.bt-fp-control-row {
+  align-self: start;
+  min-width: 0;
 }
 
 .bt-fp-field.is-compact .bt-fp-control-wrap {
@@ -282,16 +304,33 @@ html.dark .bt-fp {
   max-width: none;
 }
 
-.bt-fp-label {
+/* The name (and required mark) wraps on its own; Optional sits beside it and drops below as a
+   unit when the column is narrow. */
+.bt-fp-label-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 8px;
+  gap: 4px 8px;
+  min-width: 0;
+}
+
+.bt-fp-label {
+  min-width: 0;
   font-weight: 500;
   color: var(--bt-text-primary);
+  overflow-wrap: anywhere;
 }
 
 .bt-fp-required {
+  margin-left: 0.2em;
   color: var(--bt-error);
+}
+
+.bt-fp-meta {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
 }
 
 .bt-fp-optional {
@@ -302,7 +341,7 @@ html.dark .bt-fp {
 
 .bt-fp-help,
 .bt-fp-note {
-  margin: -4px 0 4px;
+  margin: -4px 0 0;
   max-width: 640px;
   font-size: 13px;
   color: var(--bt-text-secondary);

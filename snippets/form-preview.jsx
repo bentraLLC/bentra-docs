@@ -874,22 +874,27 @@ const PreviewForm = ({ form }) => {
             return [
               header,
               <div className={`bt-fp-field${compact ? " is-compact" : ""}${width}`} key={field.id}>
-                <div className="bt-fp-label">
-                  <span>{labelOf(field)}</span>
-                  {required ? (
-                    <span className="bt-fp-required" aria-label="required">*</span>
-                  ) : (
-                    <span className="bt-fp-optional">Optional</span>
+                <div className="bt-fp-head">
+                  <div className="bt-fp-label-row">
+                    <span className="bt-fp-label">
+                      {labelOf(field)}
+                      {required && <span className="bt-fp-required" aria-label="required">*</span>}
+                    </span>
+                    {!required && (
+                      <span className="bt-fp-meta">
+                        <span className="bt-fp-optional">Optional</span>
+                      </span>
+                    )}
+                  </div>
+                  <Markdown text={attrs.description} className="bt-fp-help" />
+                  {attrs.options_from && (
+                    <div className="bt-fp-note">
+                      Options load from the <code>{attrs.options_from.dataset}</code> dataset of the{" "}
+                      <code>{attrs.options_from.job}</code> job. The preview shows example rows.
+                    </div>
                   )}
                 </div>
-                <Markdown text={attrs.description} className="bt-fp-help" />
-                {attrs.options_from && (
-                  <div className="bt-fp-note">
-                    Options load from the <code>{attrs.options_from.dataset}</code> dataset of the{" "}
-                    <code>{attrs.options_from.job}</code> job. The preview shows example rows.
-                  </div>
-                )}
-                <div className={isGroup ? "" : "bt-fp-control-wrap"}>
+                <div className={`bt-fp-control-row${isGroup ? "" : " bt-fp-control-wrap"}`}>
                   <Control
                     field={field}
                     options={options}

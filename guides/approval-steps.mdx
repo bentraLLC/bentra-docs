@@ -31,7 +31,7 @@ Approval steps need runner **0.21.0** or later.
 When the run reaches the step, it stops before running it. The runner is released for other work, and the run no longer counts as a run in progress.
 </Step>
 <Step title="The run shows Needs approval">
-The run page and the Runs list show **Needs approval** in orange, with the message. The people who can approve get an email.
+The run page and the Runs list show **Needs approval** in orange, with the message. The people who can approve get a **Run Awaiting Approval** email (see [Notifications](/guides/notifications)).
 </Step>
 <Step title="Someone decides">
 **Approve**: the run is queued again and a runner continues from that step. **Reject**: the run ends as **Failed**. If nobody decides within **14 days**, Bentra cancels the run.

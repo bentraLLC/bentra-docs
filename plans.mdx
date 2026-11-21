@@ -14,8 +14,12 @@ Every organization belongs to an **account**. The account has a **plan**, which 
 | Runner pools | 1 | 1 | 2 | Unlimited |
 | Enabled schedules | 2 | 20 | 50 | Unlimited |
 | Runs per month | 300 | 5,000 | 25,000 | Unlimited |
+| Runs in progress at once | 1 | 5 | 20 | Unlimited |
 | Run log retention (days) | 3 | 14 | 30 | 30 |
+| Audit log retention (days) | 90 | 90 | 90 | 365 |
+| API requests per minute | 300 | 1,200 | 3,000 | Unlimited |
 | [Request portal](/guides/request-portal) | | Included | Included | Included |
+| [Notifications](/guides/notifications) to any email address | | | Included | Included |
 | SSO, SCIM, audit logs | | | | Included |
 
 Bentra can raise the runner and runner pool limits for Team and Business accounts on request. Upgrade, change or cancel a plan in **Settings → Billing**. See [Billing](/guides/billing).
@@ -27,6 +31,10 @@ Bentra can raise the runner and runner pool limits for Team and Business account
 - **Workflows**: archived workflows don't count. Restoring one counts again.
 - **Runners** count the runners connected across all pools. A runner over the limit is refused until another one stops. See [Install a runner](/runners/install).
 - **Runs per month** reset on the 1st (UTC). At the limit, forms, the API, the portal, schedules and manual triggers stop accepting new runs until the month resets.
+- **Runs in progress at once**: runs over the limit wait in the queue until one finishes. The runner limit also caps how many run at once.
+- **Audit log retention**: Bentra records audit events on every plan and keeps them this long. Viewing them (**Settings → Audit log**) is on Enterprise.
+- **API requests per minute** count the organization's API token and MCP calls together; using the app doesn't spend them. Over the limit, calls get `429` until the minute passes.
+- **Notifications**: every plan can email members, groups and addresses at your verified SSO domains. Other addresses need Business or Enterprise. See [Notifications](/guides/notifications#who-you-can-add).
 - **Usage**: **Settings → Billing** shows the plan, the limits and this month's usage (workflows, runs, users, runners and pools) to owners and admins. The Workflows and Runs lists show a banner from 80% of a limit.
 
 ## When a plan ends
@@ -39,6 +47,7 @@ Bentra can raise the runner and runner pool limits for Team and Business account
 ## Organizations and their IDs
 
 - Anyone can sign up and create an organization. It starts on **Free** on its own account.
-- **Free and Team allow one organization at a time.** To start over, an owner deletes the organization (**Settings → Organization**), which also removes its account, and then creates a new one. An organization with an active subscription can't be deleted until the subscription is set to cancel. See [Organization settings](/guides/organization-settings).
-- **Business and Enterprise accounts** add organizations from **Settings → Billing → New organization** (owners and admins), or with `POST account/organizations/`. New organizations join the same account and plan.
+- **Free and Team allow one organization per person.** What counts is the organization you created, not the Owner role: if someone makes you an owner of their organization, you can still create your own, and an organization you created still counts after you hand ownership to someone else. To start over, delete the organization you created (**Settings → Organization**), which also removes its account. Its slot is free straight away, so you can create a new one. An organization with an active subscription can't be deleted until the subscription is set to cancel. See [Organization settings](/guides/organization-settings).
+- **Requesters** (portal-only members) can't create organizations.
+- **Business and Enterprise accounts** add organizations from **Settings → Billing → New organization** (owners and admins), or with `POST account/organizations/`: up to 3 on Business, any number on Enterprise. New organizations join the same account and plan.
 - **Names don't have to be unique.** An organization's URL ID (`/orgs/<id>/`, the API's `slug`) is 12 random characters generated at creation. It never comes from the name and never changes. **Settings → Organization** shows it as *URL ID*.

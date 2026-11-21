@@ -63,15 +63,28 @@ A form in the portal can be found and submitted by **everyone in the organizatio
 Approval still applies to portal submissions. A portal form is a good fit for anything people across the company ask for, like access or a new environment, with your team's approvers in the loop.
 </Tip>
 
-### Description, category and icon
+### Description, categories and icon
 
 On the same **Form Settings** tab:
 
 - **Description** is shown under the form's name in the portal and in the Forms list.
-- **Category** decides where the form sits in the portal's sidebar. The categories are **Access & permissions**, **Infrastructure**, **Data & databases**, **Developer tools**, **Security & credentials**, **Operations & incidents**, **People & onboarding** and **Other requests** (the default). Each has its own icon, and the sidebar only shows categories that hold at least one form.
+- **Categories** decide where people find the form: the portal's sidebar and the filter on the in-app Forms list. Pick any number, or none.
 - **Icon** is shown next to the form in the in-app Forms list.
 
 **Tags** on the workflow's **General** settings become the portal's tag filters.
+
+### Manage categories
+
+Each organization keeps its own list of categories under **Settings → Request portal → Categories**, on every plan. New organizations start with **Access & permissions**, **Infrastructure**, **Data & databases**, **Developer tools**, **Security & credentials**, **Operations & incidents**, **People & onboarding** and **Other requests**.
+
+Owners and admins can:
+
+- **Add category**: a name, unique in the organization, and an icon. Up to 50 categories.
+- edit a category's name or icon;
+- drag a row by its handle to change the order the sidebar and the filter use;
+- delete a category. Forms filed under it stay, without that category.
+
+The portal's sidebar only shows categories that hold at least one portal form. To manage categories from code, see [Form categories](/reference/api/organization#form-categories).
 
 ## Brand the portal
 

@@ -83,6 +83,7 @@
               "guides/bentra-stored-workflows",
               "guides/runs",
               "guides/approval-steps",
+              "guides/notifications",
               "guides/job-datasets",
               "guides/variables-and-secrets",
               "reference/connectors"

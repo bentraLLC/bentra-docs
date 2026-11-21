@@ -117,24 +117,13 @@ There's no way to skip approval from the form. Bentra records the bypass: the ru
 
 ## Email notifications
 
-Open the workflow, then **Settings → Notifications**. Each toggle is on by default.
+By default, approvers get an email when a request needs them, and the submitter when it's approved or rejected and when its run completes or fails. Open the workflow, then **Settings → Notifications** to turn each event on or off, choose who gets it, and add members, groups or email addresses. See [Notifications](/guides/notifications).
 
-| Toggle | Who gets the email |
-|---|---|
-| **On Submission** | The request's designated approvers, when a request that needs approval is submitted or updated. With no approvers set, the workflow's Admins. |
-| **On Approval** | The submitter, when the request has enough approvals. |
-| **On Rejection** | The submitter. |
-| **On Completion** | The submitter, when the run succeeds. |
-| **On Failure** | The submitter, when the run fails. |
-
-**Also notify** adds extra recipients for one event, on top of the approvers and the submitter. Pick the event (**Request submitted**, **Request approved**, **Request rejected**, **Run completed** or **Run failed**), enter an email address and select **Add**. A member's address, or one at a domain your organization verified for single sign-on, works on every plan, for example a team mailing list at your domain. Other addresses need the Business plan or higher; after a downgrade those recipients stay listed but stop getting mail.
-
-Bentra doesn't email when changes are requested or when someone comments. Job workflows have no submitter, so they email only the people under **Also notify**, when a run completes or fails.
-
-Emails link to the request. A requester who opens the link lands on the request in the portal.
+Bentra doesn't email when changes are requested or when someone comments. Emails link to the request. A requester who opens the link lands on the request in the portal.
 
 ## Related
 
+- [Notifications](/guides/notifications)
 - [Request portal](/guides/request-portal)
 - [Permissions and recommended setup](/guides/permissions)
 - [Requests API](/reference/api/requests) and [Workflow access API](/reference/api/workflow-access)

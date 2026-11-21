@@ -2,7 +2,7 @@
 title: "Organization"
 ---
 
-Lookups you need before creating things (VCS connectors and their repositories, runner pools) and the request portal's branding. Workspaces, members and groups are on [Administration](/reference/api/administration).
+Lookups you need before creating things (VCS connectors and their repositories, runner pools), form categories and the request portal's branding. Workspaces, members and groups are on [Administration](/reference/api/administration).
 
 | Method | Path | Scope | MCP tool |
 |---|---|---|---|
@@ -17,6 +17,11 @@ Lookups you need before creating things (VCS connectors and their repositories, 
 | `PATCH` | `branding/` | `manage:org` | `update_portal_branding` |
 | `PUT` | `branding/logo/` | `manage:org` | `upload_portal_logo` |
 | `DELETE` | `branding/logo/` | `manage:org` | `remove_portal_logo` |
+| `GET` | `form-categories/` | `read:org` | `list_form_categories` |
+| `POST` | `form-categories/` | `manage:org` | `create_form_category` |
+| `PATCH` | `form-categories/{id}/` | `manage:org` | `update_form_category` |
+| `DELETE` | `form-categories/{id}/` | `manage:org` | `delete_form_category` |
+| `POST` | `form-categories/reorder/` | `manage:org` | `reorder_form_categories` |
 
 ---
 
@@ -138,3 +143,44 @@ curl -X PUT -H "Authorization: Bearer $BENTRA_TOKEN" \
 ### `DELETE branding/logo/`
 
 Removes the logo. Returns `204`.
+
+---
+
+## Form categories
+
+The organization's own list of categories for finding request forms: the portal's sidebar and the Forms list filter by them. New organizations start with eight: Access & permissions, Infrastructure, Data & databases, Developer tools, Security & credentials, Operations & incidents, People & onboarding, Other requests. Available on every plan. A form is filed under any number of them with [`categories`](/reference/api/workflows#patch-workflowsidsettings) in its settings.
+
+**Permission:** every member except requesters can list them; changing them needs `org.manage_settings` (owners and admins).
+
+### `GET form-categories/`
+
+Every category in display order, with how many forms are filed under each.
+
+```json
+{"results": [
+  {"id": "3f0c…", "name": "Infrastructure", "icon": "server", "position": 0, "form_count": 4},
+  {"id": "8a21…", "name": "Data & databases", "icon": "database", "position": 1, "form_count": 0}
+]}
+```
+
+### `POST form-categories/`
+
+`{"name": "Networking", "icon": "cloud"}`. Added at the end of the list. `icon` is one of the form icons (`file-text`, the default, `cloud`, `server`, `database`, `layout-grid`, `shield`, `lock`, `users`, `code-xml`, `git-branch`, `key-round`, `zap`). Names are unique in the organization, ignoring case.
+
+**Response** `201`: the category, with `form_count: null`. **Errors:** `400` for an empty name or an unknown icon; `409` if the name is taken or the organization already has 50 categories.
+
+### `PATCH form-categories/{id}/`
+
+Any of `name` and `icon`. Returns the category. `409` if the new name is taken.
+
+### `DELETE form-categories/{id}/`
+
+Removes the category from every form filed under it, then deletes it. Forms aren't changed otherwise.
+
+```json
+{"deleted": true, "forms_affected": 2}
+```
+
+### `POST form-categories/reorder/`
+
+`{"ids": ["8a21…", "3f0c…", …]}`: every category id, each once, in the new order. Returns the list as `GET` does. `400` if an id is missing, repeated or unknown.
