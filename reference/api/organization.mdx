@@ -8,7 +8,7 @@ Lookups you need before creating things (VCS connectors and their repositories, 
 |---|---|---|---|
 | `GET` | `connectors/` | `read:org` | `list_connectors` |
 | `GET` | `connectors/{id}/` | `read:org` | — |
-| `PATCH` | `connectors/{id}/` | `manage:connectors` | `update_connector` |
+| `PATCH` | `connectors/{id}/` | `manage:connectors` | `update_connector`, `set_connector_write_access` |
 | `POST` | `connectors/{id}/test/` | `manage:connectors` | `test_connector` |
 | `GET` | `connectors/{id}/repositories/` | `read:org` | `list_repositories` |
 | `GET` | `connectors/{id}/refs/?repo=owner/repo` | `read:org` | `list_repository_refs` |
@@ -33,6 +33,7 @@ VCS connectors you can see. Owners and admins see every connector. Everyone else
 {"count": 1, "next": null, "previous": null,
  "results": [{"id": "6c2f…", "name": "GitHub", "description": "", "vcs_type": "github",
               "auth_type": "github_app", "owner": "acme",
+              "write_access": {"form_pull_requests": false, "workflow_dispatch": false},
               "visibility": "selected_workspaces", "shared_with": ["platform", "data"],
               "maintainers": [{"id": "…", "type": "user", "email": "dana@acme.com"},
                               {"id": "…", "type": "group", "group_id": "…", "name": "Platform"}],
@@ -45,11 +46,14 @@ Connectors hold credentials, so you add them and change their credentials in **S
 
 ## `PATCH connectors/{id}/`
 
-Rename a connector or change which workspaces can use it. Allowed for owners and admins, and for its maintainers. Every field is optional.
+Rename a connector, turn its write access on or off, or change which workspaces can use it. Allowed for owners and admins, and for its maintainers. Every field is optional.
 
 ```json
-{"name": "Platform GitHub", "visibility": "selected_workspaces", "workspaces": ["data", "ml"]}
+{"name": "Platform GitHub", "visibility": "selected_workspaces", "workspaces": ["data", "ml"],
+ "write_access": {"workflow_dispatch": true}}
 ```
+
+- `write_access` turns the connector's [optional write features](/reference/connectors#optional-write-access) on or off: `form_pull_requests` and `workflow_dispatch`, either or both, `true` or `false`. Both are off on a new connector. Each change is recorded in the audit log. Through MCP this is `set_connector_write_access`, a destructive tool, so an agent needs destructive actions allowed.
 
 - `workspaces` replaces the list of workspaces that can use it. Members can add only workspaces they belong to; workspaces they can't add stay on the list when they save.
 - `visibility` (`selected_workspaces` or `all_workspaces`) is owners and admins only. The workspace list is kept while it's `all_workspaces`.

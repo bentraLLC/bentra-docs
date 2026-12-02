@@ -24,13 +24,12 @@ Any member of a workspace a connector is available in can select it. A group mai
 
 You can't remove a workspace from a connector, or delete it, while workflows there still use it. The connector page lists them under **Used by**; switch them to another connector first. Deleting a workspace just removes it from its connectors' lists.
 
-Bentra uses a connector to:
+Bentra uses a connector to read:
 
 - list repositories and branches/tags when you create a workflow
-- read the repository when a workflow syncs, and find `workflow.yml`, `form.yml` and the README in the workflow's [working directory](#repository-layout)
-- hand a token to a runner so it can clone the repository; a runner only gets it for a run its pool is executing
-- commit form edits made in Bentra to a branch and open a pull request
-- trigger GitHub Actions workflows from a [`github_workflow_dispatch`](/reference/workflow-syntax#github-actions-steps) step
+- read the repository when a workflow syncs, and find `workflow.yml`, `form.yml` and the README in the workflow's [working directory](#repository-layout). Each sync stores a snapshot of the repository, and runners download that snapshot from Bentra: they never clone from GitHub and never get the connector's credentials to do so
+
+Bentra writes to your repositories only for the features you turn on under the connector's **Write access** ([below](#optional-write-access)).
 
 ## Repository layout
 
@@ -64,22 +63,37 @@ If your repository still uses the older per-file path settings, follow the [migr
 
 ## GitHub App (recommended)
 
-Install the app on the repositories your workflows use, not on the whole organization. Bentra and its runners only ever use installation tokens, which expire after an hour.
+Install the app on the repositories your workflows use, not on the whole organization. Bentra only ever uses installation tokens, which expire after an hour, and narrows every token to what it's for: a read token can't write even if the app is allowed to.
+
+Required:
 
 | Permission | Access | Why |
 |---|---|---|
 | Metadata | Read | Required by GitHub for every app |
-| Contents | Read and write | Read workflow and form files; clone for runs. Write only commits form edits to a branch |
-| Pull requests | Read and write | Open a pull request for a form edit |
-| Actions | Read and write | Only for [`github_workflow_dispatch`](/reference/workflow-syntax#github-actions-steps) steps: trigger a workflow and follow its run |
+| Contents | Read | List branches and tags, read `workflow.yml`, `form.yml` and the README, download the commit a sync snapshots |
 
-If you don't edit forms from Bentra, **Contents: Read** and no pull request access are enough. Without `github_workflow_dispatch` steps, the app needs no Actions access.
+That's all a connector needs. Leave every other permission at **No access** unless you turn on a feature below.
+
+To publish new commits within seconds, subscribe the app to the **Push** event and set its webhook to the URL on the connector's page. Push events need no extra permission.
+
+## Optional write access
+
+Both features are off on a new connector. A maintainer turns them on under **Settings → Connectors → (connector) → Write access**; each change is recorded in the audit log. Add the GitHub permission first: with the feature on and the permission missing, Bentra says which permission to add.
+
+| Feature | What it does | Turn it on when | GitHub App permissions |
+|---|---|---|---|
+| **Form pull requests** | A form edit made in Bentra is committed to a new branch and opened as a pull request against the workflow's branch. Nothing reaches that branch until someone merges it. | People edit request forms in Bentra's form editor rather than in the repository | Contents: **Read and write**, Pull requests: **Read and write** |
+| **Workflow dispatch** | [`github_workflow_dispatch`](/reference/workflow-syntax#github-actions-steps) steps start a GitHub Actions workflow and follow its run. | Your workflows hand work to GitHub Actions | Actions: **Read and write** |
+
+With **Form pull requests** off, a repository workflow's form tab shows the form read-only: edit `form.yml` in the repository and Bentra publishes it on the next sync.
+
+With **Workflow dispatch** off, a workflow version with a `github_workflow_dispatch` step doesn't publish (the step is flagged on the Workflow tab), and a run of an earlier version fails at that step.
 
 For a `github_workflow_dispatch` step, the target repository must belong to the connector's owner, and the app must be installed on it. The runner gets a token limited to that one repository, with **Actions: Read and write** and **Metadata: Read** only.
 
 ## Personal access token
 
-Use a **fine-grained** token limited to the same repositories, with the permissions in the table above. A classic token with `repo` scope works but grants access to every repository the user can see. The token acts as its owner, so prefer a dedicated machine user. Runners receive the token itself to clone, and a `github_workflow_dispatch` step uses the same token unchanged, so it can't be narrowed to one repository. That's another reason to prefer the GitHub App.
+Use a **fine-grained** token limited to the same repositories, with **Contents: Read** and **Metadata: Read**, plus the permissions of any write feature you turn on. The Write access settings still decide what Bentra does with the token, but a token can't be narrowed: whatever it allows, it allows to anyone holding it. A classic token with `repo` scope grants write access to every repository the user can see. The token acts as its owner, so prefer a dedicated machine user. A `github_workflow_dispatch` step uses the token unchanged, so the runner holds all of its access for that step. Both are reasons to prefer the GitHub App.
 
 ## Storage
 
