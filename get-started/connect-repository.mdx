@@ -80,6 +80,8 @@ To manage connectors from scripts, see the [API](/reference/api/organization#pat
 
 With a push webhook, a repository workflow publishes new commits a few seconds after they're pushed. Without one, use **Sync from repo** on the workflow.
 
+To run an earlier version, choose it in the **Published Version** dropdown in the workflow's **Settings → Source** (newest first). While an older version is chosen, automatic sync is off; choosing the newest turns it back on.
+
 <Steps>
 <Step title="Create a secret">
 On the connector's page, under **Push webhook**, click **Create secret**. Copy it: Bentra shows it only once.

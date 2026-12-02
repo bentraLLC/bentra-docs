@@ -29,6 +29,14 @@ Set the status in the workflow's **Settings → General → Status**. Status cha
 
 Requests and runs that already exist are not affected: a run that is already queued or running continues to completion.
 
+### Active needs a valid version
+
+A workflow can only be **Active** once it has a published version that passes its checks: a valid `workflow.yml`, plus a valid `form.yml` for a form workflow.
+
+- A Bentra-stored workflow publishes v1 when you create it, so it starts **Active**.
+- A repository workflow starts **Paused**. The first valid version synced from the repository makes it **Active**. If the sync fails (for example, the working directory has no `form.yml`), the workflow's Overview shows the error and the workflow stays paused.
+- Setting a workflow to **Active** with no published version is refused, in the page and through the API.
+
 The **Workflows** list has **All**, **Active**, **Paused** and **Archived** tabs. **All** doesn't include archived workflows.
 
 ### Who can change it

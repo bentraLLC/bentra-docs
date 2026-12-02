@@ -88,7 +88,7 @@ You can save a broken draft. You just can't publish it.
 
 ### Roll back to an earlier version
 
-Rolling back makes an earlier version the active one again. The draft isn't changed. A version whose `workflow.yml` doesn't pass today's checks can't be made active, and a paused workflow can't be set to **Active** while its active version has problems.
+Rolling back makes an earlier version the active one again: choose it in the **Active Version** dropdown in **Settings → Source** (newest first). The draft isn't changed, and publishing a new version makes the new one active. A version whose `workflow.yml` doesn't pass today's checks can't be made active, and a paused workflow can't be set to **Active** while its active version has problems.
 
 Activating a version is done through the API or the MCP server: [`POST workflows/{id}/versions/{version_id}/activate/`](/reference/api/files#versions) or the `activate_version` tool. To roll back in the UI instead, open the old version from the version selector, copy its content into the draft, and publish it as a new version.
 
@@ -147,7 +147,7 @@ Bentra finds the workflow's files by name in the working directory:
 |---|---|---|
 | Workflow | `workflow.yml`, `workflow.yaml`, `WORKFLOW.yml`, `WORKFLOW.yaml` | Always |
 | Form | `form.yml`, `form.yaml`, `FORM.yml`, `FORM.yaml` | Request workflows. Ignored for jobs. |
-| README | `README.md`, `readme.md` | Optional |
+| README | `README.md` in any letter case (`readme.md`, `Readme.md`) | Optional |
 
 Several workflows can share one repository, each with its own working directory:
 
