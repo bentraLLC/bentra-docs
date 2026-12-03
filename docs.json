@@ -153,6 +153,20 @@
             ]
           }
         ]
+      },
+      {
+        "tab": "Legal",
+        "groups": [
+          {
+            "group": "Legal",
+            "pages": [
+              "legal/terms",
+              "legal/privacy",
+              "legal/dpa",
+              "legal/subprocessors"
+            ]
+          }
+        ]
       }
     ]
   }

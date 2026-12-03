@@ -11,10 +11,15 @@ Documentation for Bentra, published with [Mintlify](https://mintlify.com). `docs
 | `authentication/` | Yes | How sign-in works, set up SSO |
 | `reference/` | Yes | Workflow and form syntax, connectors |
 | `reference/api/` | Yes | REST API reference |
+| `legal/` | Yes | Terms of Service, Privacy Policy, DPA, subprocessors |
 | `mcp.mdx` | Yes | Bentra MCP server |
 | `internal/` | No | Architecture, roadmap, journal, development guide, subprojects, license management |
 
 `.mintignore` keeps `internal/` and this README off the site. Internal pages are plain Markdown for reading in the repo.
+
+## Legal pages
+
+`legal/` was drafted without a lawyer and is not legal advice: have it reviewed before relying on it. Replace `[STATE]` and `[COUNTY]` in `legal/terms.mdx` before publishing. Bump each page's "Last updated" date when it changes, and email account owners 30 days before a material change to the Terms takes effect (section 15). Add a new subprocessor to `legal/subprocessors.mdx` 15 days before it handles customer data, and email the customers who asked for notices (DPA section 4.3).
 
 ## Running the docs locally
 
