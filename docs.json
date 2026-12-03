@@ -115,6 +115,15 @@
               "guides/organization-settings",
               "ai/mcp-server"
             ]
+          },
+          {
+            "group": "Legal",
+            "pages": [
+              "legal/terms",
+              "legal/privacy",
+              "legal/dpa",
+              "legal/subprocessors"
+            ]
           }
         ]
       },
@@ -150,20 +159,6 @@
               "reference/api/runs",
               "reference/api/datasets",
               "reference/api/sso"
-            ]
-          }
-        ]
-      },
-      {
-        "tab": "Legal",
-        "groups": [
-          {
-            "group": "Legal",
-            "pages": [
-              "legal/terms",
-              "legal/privacy",
-              "legal/dpa",
-              "legal/subprocessors"
             ]
           }
         ]
