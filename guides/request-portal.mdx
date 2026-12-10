@@ -94,10 +94,16 @@ Open **Settings → Request portal**. Owners and admins can change:
 |---|---|
 | **Portal name** | Shown in the portal header and in the browser tab. Up to 100 characters. Defaults to your organization's name. |
 | **Welcome message** | Shown on the portal's home page. Up to 1,000 characters. |
-| **Accent colour** | Buttons, links and focus rings in the portal. A hex colour such as `#1f6feb`. Leave it empty for the default blue. |
-| **Logo** | **Upload logo** takes a PNG, JPEG or WebP image up to 256 KB. SVG isn't accepted. The logo is also the portal's browser icon. **Remove** goes back to the organization's initial. |
+| **Icon** | A square image, at least 128 × 128 px, up to 256 KB. Used where a full logo doesn't fit: the phone-width header and the browser tab. |
+| **Logo** | Your full logo, up to 512 KB; a transparent background works best. Shown in the portal header. |
+| **Prefer logo over icon** | On: the header shows the logo where there's room. Without the preferred image, the portal uses the other one, then the name's initial. |
+| **Brand colour** | Your identity colour: fills the welcome band on the portal's home page and the initial mark. |
+| **Accent colour** | Buttons, links, focus rings and selected items. Leave it empty for the default blue. |
+| **Font** | Used for all text in the portal and its forms: Inter (default), System UI, Georgia (serif), IBM Plex Sans or Source Sans 3. |
 
-Select **Save** to apply the name, message and colour. The logo is saved as soon as you upload or remove it. The portal always uses the light theme.
+Icon and logo take PNG, JPEG or WebP; SVG isn't accepted. Colours are hex values such as `#1f6feb`. Text on the brand and accent colours switches between white and dark to stay readable, and an accent colour that reads poorly on white shows a warning.
+
+The **Preview** next to the settings is the real portal home page with your unsaved changes, at **Desktop** or **Mobile** width. **Save** applies the changes, **Discard** drops them. Images are saved as soon as you upload or remove them. The portal always uses the light theme.
 
 To set branding from code, see [Request portal branding](/reference/api/organization#request-portal-branding).
 

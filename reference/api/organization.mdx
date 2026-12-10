@@ -120,33 +120,48 @@ Pools a workflow can be pinned to with [`PATCH workflows/{id}/`](/reference/api/
 
 ## Request portal branding
 
-The request portal (`/orgs/<org>/portal/`) shows the portal name, welcome message, accent colour and logo.
+The request portal (`/orgs/<org>/portal/`) shows the portal name, welcome message, icon or logo, brand and accent colours and font. Needs a plan with the request portal (Team and up); otherwise `402`.
 
-**Permission to change:** `org.manage_settings`. Requesters (portal-only members) can't use these endpoints.
+**Permission:** reading needs the `read:org` scope; changing needs `manage:org` and `org.manage_settings` (owners and admins). Requesters (portal-only members) can't use these endpoints.
 
 ### `GET branding/`
 
 ```json
 {"portal_name": "Acme Help", "welcome_message": "Ask for infrastructure here.",
- "accent_color": "#1f6feb", "logo_url": "/branding/acme/logo?v=3"}
+ "accent_color": "#1f6feb", "brand_color": "#0b3d91", "portal_font": "inter",
+ "prefer_logo": true, "icon_url": "/branding/k3j9x2m4pqrt/icon?v=2",
+ "logo_url": "/branding/k3j9x2m4pqrt/logo?v=3",
+ "contrast": {"accent_on_white": 4.86, "accent_text": "#ffffff", "brand_text": "#ffffff"}}
 ```
+
+`contrast` reports the accent colour's contrast ratio against white and the text colour Bentra uses on the accent and brand colours.
 
 ### `PATCH branding/`
 
-Any of `portal_name` (up to 100 characters), `welcome_message` (up to 1000), `accent_color` (hex, e.g. `#1f6feb`). An empty string clears a field.
+Any of:
 
-### `PUT branding/logo/`
+| Field | Value |
+|---|---|
+| `portal_name` | Up to 100 characters |
+| `welcome_message` | Up to 1,000 characters |
+| `accent_color`, `brand_color` | Hex, e.g. `#1f6feb` |
+| `portal_font` | `inter`, `system`, `serif`, `ibm_plex_sans` or `source_sans_3` |
+| `prefer_logo` | `true` or `false` |
 
-Multipart upload with a `logo` file: PNG, JPEG or WebP, up to 256 KB. SVG isn't accepted.
+An empty string clears a text or colour field. Returns the same shape as `GET`.
+
+### `PUT branding/icon/`, `PUT branding/logo/`
+
+Multipart upload with the file in a field named `icon` or `logo`: PNG, JPEG or WebP, the icon up to 256 KB and the logo up to 512 KB. SVG isn't accepted. Returns the branding.
 
 ```bash
 curl -X PUT -H "Authorization: Bearer $BENTRA_TOKEN" \
   -F logo=@logo.png https://bentra.example.com/orgs/k3j9x2m4pqrt/api/v1/branding/logo/
 ```
 
-### `DELETE branding/logo/`
+### `DELETE branding/icon/`, `DELETE branding/logo/`
 
-Removes the logo. Returns `204`.
+Removes the image and returns the branding.
 
 ---
 
