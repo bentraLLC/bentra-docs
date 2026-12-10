@@ -8,17 +8,37 @@ The agent acts **as you**: it can do exactly what you can do in Bentra, and your
 
 ## Connect
 
+There are two ways to connect. Use the hosted server unless you have a reason not to.
+
+### Hosted server (recommended)
+
+Nothing to install and no token to copy:
+
+```bash
+claude mcp add --transport http bentra https://mcp.bentralabs.com/mcp
+```
+
+In Cursor or Claude Desktop, add a remote MCP server with the URL `https://mcp.bentralabs.com/mcp`.
+
+The first time the agent calls Bentra, your browser opens and you sign in with your Bentra login (in Claude Code you can also run `/mcp`, pick `bentra` and choose **Authenticate**). The consent page lists what the agent will be allowed to do. Deleting is off unless you tick **Also allow deleting**. The sign-in gets short-lived tokens, never a long-lived secret.
+
+Each connected agent appears under **Settings → API Access → Connected AI agents**. Disconnecting one signs it out, and it has to ask you again to reconnect.
+
+If you belong to several organizations, tell the agent which one to use, or let it call `list_organizations`.
+
+### Local server with a personal token
+
+Run the server on your own machine when your client can't reach the hosted server (for example, an air-gapped setup), or when you want an assistant that can only read.
+
 Generate a personal token in **Settings → API Access**, then:
 
 ```bash
 claude mcp add bentra \
-  -e BENTRA_URL=https://app.bentralabs.com -e BENTRA_ORG=acme -e BENTRA_API_TOKEN=... \
+  -e BENTRA_URL=https://app.bentralabs.com -e BENTRA_ORG=<org id> -e BENTRA_API_TOKEN=... \
   -- uvx --from git+https://github.com/bentrallc/bentra-mcp bentra-mcp
 ```
 
-Set `BENTRA_READ_ONLY=true` for an assistant that can only look.
-
-If you belong to several organizations, tell the agent which one to use, or let it call `list_organizations`.
+`BENTRA_ORG` is your organization's ID, the `<id>` in `/orgs/<id>/` in the address bar. The token can do whatever you can do in Bentra, so treat it like a password. Set `BENTRA_READ_ONLY=true` for an assistant that can only look. This needs [uv](https://docs.astral.sh/uv/).
 
 ## What the agent can do
 
