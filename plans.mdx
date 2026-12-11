@@ -13,7 +13,7 @@ Every organization belongs to an **account**. The account has a **plan**, which 
 | Runners | 1 | 3 | 10 | Unlimited |
 | Runner pools | 1 | 1 | 2 | Unlimited |
 | Enabled schedules | 2 | 20 | 50 | Unlimited |
-| Runs per month | 300 | 5,000 | 25,000 | Unlimited |
+| Runs per month | 300 | 1,000 | 5,000 | Unlimited |
 | Runs in progress at once | 1 | 5 | 20 | Unlimited |
 | Run log retention (days) | 3 | 14 | 30 | 30 |
 | Audit log retention (days) | 90 | 90 | 90 | 365 |
@@ -22,7 +22,7 @@ Every organization belongs to an **account**. The account has a **plan**, which 
 | [Notifications](/guides/notifications) to any email address | | | Included | Included |
 | SSO, SCIM, audit logs | | | | Included |
 
-Bentra can raise the runner and runner pool limits for Team and Business accounts on request. Upgrade, change or cancel a plan in **Settings → Billing**. See [Billing](/guides/billing).
+Any limit can be raised on request: email [sales@bentralabs.com](mailto:sales@bentralabs.com). A large increase may change the price. Upgrade, change or cancel a plan in **Settings → Billing**. See [Billing](/guides/billing).
 
 ## How limits behave
 
@@ -30,7 +30,7 @@ Bentra can raise the runner and runner pool limits for Team and Business account
 - **Users** count owners, admins and members. Requesters (portal-only) are free and unlimited.
 - **Workflows**: archived workflows don't count. Restoring one counts again.
 - **Runners** count the runners connected across all pools. A runner over the limit is refused until another one stops. See [Install a runner](/runners/install).
-- **Runs per month** reset on the 1st (UTC). At the limit, forms, the API, the portal, schedules and manual triggers stop accepting new runs until the month resets.
+- **Runs per month** count every run of every workflow, whatever its type and whatever started it. They reset on the 1st (UTC). At the limit, forms, the API, the portal, schedules and manual triggers stop accepting new runs until the month resets.
 - **Runs in progress at once**: runs over the limit wait in the queue until one finishes. The runner limit also caps how many run at once.
 - **Audit log retention**: Bentra records audit events on every plan and keeps them this long. Viewing them (**Settings → Audit log**) is on Enterprise.
 - **API requests per minute** count the organization's API token and MCP calls together; using the app doesn't spend them. Over the limit, calls get `429` until the minute passes.
