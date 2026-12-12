@@ -59,9 +59,9 @@ Personal tokens carry `*` (all scopes). Delegated tokens carry the named scopes,
 | `delete:variables` | Delete variable collections and variables. |
 | `delete:workspaces` | Delete workspaces. |
 | `remove:members` | Remove members from the organization and from workspaces. |
-| `delete:org` | Delete the organization. |
+| `delete:org` | Delete the organization (never granted to an AI agent). |
 
-An AI agent connected through the MCP server gets the `delete:*` and `remove:members` scopes only if you tick **Also allow deleting** on the consent page.
+An AI agent connected through the MCP server gets `delete:workflows`, `delete:variables`, `delete:workspaces` and `remove:members` only for the ones you tick under **Allow deleting** on the consent page, each on its own. It never gets `delete:org`: Bentra refuses to delete an organization for an AI agent's token, whatever its scopes.
 
 ## What stays in the UI
 
