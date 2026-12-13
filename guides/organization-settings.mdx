@@ -53,4 +53,4 @@ On Free and Team each person can create one organization. Deleting the one you c
 You can't delete the last organization on an account while its paid subscription is active. Cancel it in **Settings → Billing → Manage billing** first. Once the cancellation is scheduled, you can delete the organization. See [Billing](/guides/billing#deleting-your-last-organization).
 </Warning>
 
-Owners can also delete an organization through the API (`DELETE organization/` with the exact name as `confirm`) or the MCP server (`delete_organization`).
+Owners can also delete an organization through the API (`DELETE organization/` with the exact name as `confirm`) with a personal API token. An AI agent connected through the MCP server can never delete an organization.
