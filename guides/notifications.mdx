@@ -85,6 +85,26 @@ A requester who opens the link lands on the request in the [portal](/guides/requ
 
 Emails go out within about a minute of the event.
 
+## If emails don't arrive
+
+Bentra sends every notification from **noreply@mail.bentralabs.com**, with the display name **Bentra**. The domain `mail.bentralabs.com` signs its mail with SPF and DKIM.
+
+Some mail systems refuse or quarantine email from senders they don't know, without telling the recipient. Security gateways, self-hosted mail servers and strict spam filtering are the usual reasons. If an email doesn't arrive:
+
+1. Check the notification is on, and that the person is one of its recipients: [Open the settings](#open-the-settings).
+2. Look in spam, junk and any quarantine your email admin manages.
+3. Ask your email admin to allowlist the sender **noreply@mail.bentralabs.com**, or the whole domain **mail.bentralabs.com**.
+
+### DNS records on our sending domain
+
+Your mail system may need a DNS record on our side before it accepts our email, for example a verification record. We can add it to `mail.bentralabs.com`. Email [contact@bentralabs.com](mailto:contact@bentralabs.com) with:
+
+- the email product or service your organization uses;
+- the record it needs: its type, name and value, and what it's for;
+- for an email that went missing: the recipient's address, roughly when it should have been sent, which event it was (for example **Request Approved**), and any bounce or error message, such as `550 5.1.8`.
+
+We tell you when the record is in place. We also watch delivery on our side: Bentra is alerted when a receiving mail server refuses one of its emails.
+
 ## Who can change notifications
 
 Changing notifications needs the Editor or Admin role on the workflow, the same as its other form settings. Anyone who can see the workflow can read them through the API. See [Permissions](/guides/permissions#workflow-roles). An archived workflow's notifications can't be changed until it's restored.
