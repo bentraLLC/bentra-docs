@@ -85,6 +85,38 @@ A requester who opens the link lands on the request in the [portal](/guides/requ
 
 Emails go out within about a minute of the event.
 
+## Email delivery and troubleshooting
+
+Bentra sends notification emails from **noreply@mail.bentralabs.com**, using **Bentra** as the display name.
+
+Our sending domain, `mail.bentralabs.com`, is configured with SPF and DKIM email authentication to help receiving mail servers verify that messages sent by Bentra are legitimate.
+
+Some organizations use strict email security policies that may block, quarantine, or filter messages from unfamiliar senders. This is particularly common with enterprise email security gateways, self-hosted mail servers, and custom spam filtering policies.
+
+If you aren't receiving Bentra notifications, try the following:
+
+1. **Verify notification settings.** Make sure the notification is enabled and that the intended recipient is included. [Open notification settings](#open-the-settings).
+2. **Check spam and quarantine.** Look in your spam or junk folder. Your organization's email administrator may also have access to a separate quarantine.
+3. **Contact your email administrator.** Ask them to allowlist Bentra's sending address, `noreply@mail.bentralabs.com`, or the sending domain, `mail.bentralabs.com`.
+
+### Email domain verification
+
+In some cases, your organization's email provider or security gateway may require an additional DNS record to verify Bentra's sending domain before accepting messages.
+
+If your organization requires additional DNS verification, contact us at [contact@bentralabs.com](mailto:contact@bentralabs.com) with the following information:
+
+- **Email provider:** The email product or security service your organization uses.
+- **DNS requirements:** The requested DNS record, including its type, hostname, value, and purpose.
+- **Delivery troubleshooting (if applicable):** The recipient's email address, approximate time the notification was sent, notification event (for example, **Request Approved**), and any available bounce or error message (for example, `550 5.1.8`).
+
+Our team will review the requirements and let you know when any necessary DNS records have been configured.
+
+### Email delivery monitoring
+
+Bentra monitors email delivery and tracks responses from receiving mail servers. When a receiving server explicitly rejects a message, Bentra generates an alert so our team can investigate.
+
+Please note that some email security systems silently filter or quarantine messages without notifying the sender. In these cases, your organization's email administrator may need to investigate delivery on their side.
+
 ## Who can change notifications
 
 Changing notifications needs the Editor or Admin role on the workflow, the same as its other form settings. Anyone who can see the workflow can read them through the API. See [Permissions](/guides/permissions#workflow-roles). An archived workflow's notifications can't be changed until it's restored.
