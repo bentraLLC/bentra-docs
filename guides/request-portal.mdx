@@ -6,7 +6,7 @@ description: "Give everyone in your company one branded place to find request fo
 The **request portal** is a simple catalogue of request forms for your whole organization. People pick a form, submit it, and follow their request through approval to the finished run, without seeing workflows, runs or settings.
 
 <Info>
-The portal is included in the **Team**, **Business** and **Enterprise** plans. It isn't available on Free. See [Plans and limits](/plans) and [Billing](/guides/billing).
+The portal and its branding are included in the **Business** and **Enterprise** plans, with unlimited requestors. They aren't available on Free or Team. See [Plans and limits](/plans) and [Billing](/guides/billing).
 </Info>
 
 ## Open the portal
@@ -19,15 +19,15 @@ https://app.bentralabs.com/orgs/<org-id>/portal/
 
 `<org-id>` is your organization's URL ID, shown on **Settings → Organization**. Members reach it from **Portal** in the app's sidebar, or **Open portal** on **Settings → Request portal**. Share the link with the people who'll use it.
 
-## Requesters
+## Requestors
 
-A **requester** is a member who can only use the portal. Requesters:
+A **requestor** is a member who can only use the portal. Requestors:
 
-- don't take a paid seat and don't count towards your plan's user limit;
+- don't count towards your plan's platform user limit;
 - can't join workspaces or open any other part of Bentra: the app sends them to the portal;
 - can be designated approvers on a workflow.
 
-Add requesters from **Settings → Users** with **Invite User** and the role **Requester (request portal only)**. With single sign-on you can also add people as requesters automatically the first time they sign in: see [member provisioning](/authentication/setup-sso#3-member-provisioning). See [Members and groups](/guides/members-and-groups).
+Add requestors from **Settings → Users** with **Invite User** and the role **Requestor (request portal only)**. With single sign-on you can also add people as requestors automatically the first time they sign in: see [member provisioning](/authentication/setup-sso#3-member-provisioning). See [Members and groups](/guides/members-and-groups).
 
 Owners, admins and members can use the portal too. It's a convenient way for anyone to submit a request without going into a workspace.
 
@@ -46,7 +46,7 @@ On a request's page, people see its status, their answers, each approver's decis
 - **Cancel request**, before it starts running (submitter);
 - approve, reject or request changes (designated approvers).
 
-Requesters see the run's status and timing but not its logs. See [Requests and approvals](/guides/requests-and-approvals) for the full lifecycle.
+Requestors see the run's status and timing but not its logs. See [Requests and approvals](/guides/requests-and-approvals) for the full lifecycle.
 
 ## Publish a form to the portal
 
@@ -109,7 +109,7 @@ To set branding from code, see [Request portal branding](/reference/api/organiza
 
 ## If your plan changes
 
-If the organization moves to a plan without the portal, its pages close for everyone and **Show in request portal** can't be turned on. Requesters see a message that the portal isn't available. Your forms, requests and settings are kept, and the portal reopens when the plan includes it again.
+If the organization moves to a plan without the portal, its pages close for everyone and **Show in request portal** can't be turned on. Requestors see a message that the portal isn't available. Your forms, requests and settings are kept, and the portal reopens when the plan includes it again.
 
 ## Related
 

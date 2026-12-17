@@ -21,7 +21,7 @@ Who approves a request workflow's submissions, who has which role on a workflow,
 
 ## Approvers
 
-Designated approvers are users or groups. Users must be members of the workflow's workspace, or the organization's requesters; groups must have access to the workspace. A group stays live: whoever is in it can approve, including on requests submitted before they joined. Workflow Admins, workspace owners and organization owners and admins can also approve any request, but they aren't returned here unless they're designated. Approvers only matter while `require_approvers` is on; `required_approvals` sets how many approvals a request needs (see [workflow settings](/reference/api/workflows#patch-workflowsidsettings)).
+Designated approvers are users or groups. Users must be members of the workflow's workspace, or the organization's requestors; groups must have access to the workspace. A group stays live: whoever is in it can approve, including on requests submitted before they joined. Workflow Admins, workspace owners and organization owners and admins can also approve any request, but they aren't returned here unless they're designated. Approvers only matter while `require_approvers` is on; `required_approvals` sets how many approvals a request needs (see [workflow settings](/reference/api/workflows#patch-workflowsidsettings)).
 
 **Permission to change:** `workflow.manage_form_settings`.
 
@@ -60,7 +60,7 @@ or
 
 **Response** `201`: `{"success": true, "approver": {…}}` or `{"success": true, "group": {…}}`.
 
-**Errors:** `400` if already an approver, the user isn't in the workflow's workspace (and isn't a requester), the group has no access to the workspace, or the group has no active members; `404` for an unknown user or group.
+**Errors:** `400` if already an approver, the user isn't in the workflow's workspace (and isn't a requestor), the group has no access to the workspace, or the group has no active members; `404` for an unknown user or group.
 
 ### `DELETE workflows/{id}/approvers/{approver_id}/`
 

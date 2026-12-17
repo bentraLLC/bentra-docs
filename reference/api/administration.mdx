@@ -73,7 +73,7 @@ Organization roles:
 | `owner` | Everything. An organization always keeps at least one owner. |
 | `admin` | Everything except the owner role: only owners can make someone an owner, or change or remove an owner. |
 | `member` | Create workflows and workspaces, and use the workspaces they belong to. |
-| `requester` | Only the request portal: submit and follow their own requests, and approve where designated. Takes no seat. |
+| `requester` | Only the request portal: submit and follow their own requests, and approve where designated. Doesn't count as a platform user. |
 
 ### `GET members/`
 
@@ -89,7 +89,7 @@ Organization roles:
 
 `{"role": "admin"}`. **Permission:** `org.manage_members`.
 
-Making someone a `requester` removes them from every workspace and revokes their API tokens. `403` when a non-owner grants, changes or removes the owner role; `400` when demoting the last owner; `409` when promoting a requester would go over the license's user limit.
+Making someone a `requester` removes them from every workspace and revokes their API tokens. `403` when a non-owner grants, changes or removes the owner role; `400` when demoting the last owner; `409` when promoting a requestor would go over the plan's platform user limit.
 
 ### `DELETE members/{id}/`
 
@@ -146,7 +146,7 @@ Workspaces are addressed by slug. Organization admins (`org.manage_workspaces`) 
 
 ### Workspace members
 
-**Permission:** `workspace.manage_members` on that workspace: its owners, and organization owners and admins (who don't need to be in it). Workspace roles: `owner`, `member`. Requesters can't join workspaces.
+**Permission:** `workspace.manage_members` on that workspace: its owners, and organization owners and admins (who don't need to be in it). Workspace roles: `owner`, `member`. Requestors can't join workspaces.
 
 - `GET workspaces/{slug}/members/`: the people who are members directly, paginated; `?q=` matches username or email. Each is `{"id", "user_id", "username", "email", "role"}`. People who are in the workspace through a group aren't listed here.
 - `POST workspaces/{slug}/members/` adds people and groups in one call, all or nothing:
@@ -155,7 +155,7 @@ Workspaces are addressed by slug. Organization admins (`org.manage_workspaces`) 
     {"users": ["bob", "dana@example.com"], "groups": ["Platform"], "role": "member"}
     ```
 
-    `users` are ids, usernames or emails of members of the organization; `groups` are group ids or names. Anyone already in the workspace keeps their role. A group's access follows its membership, nested groups included. **Response** `201`: `{"success": true, "added_users": 2, "added_groups": 1}`, counting only the new ones. **Errors:** `400` when nothing is chosen, more than 100 at once, or an unknown role; `404` with `missing_users` or `missing_groups` for anyone who isn't in the organization (requesters are reported as missing).
+    `users` are ids, usernames or emails of members of the organization; `groups` are group ids or names. Anyone already in the workspace keeps their role. A group's access follows its membership, nested groups included. **Response** `201`: `{"success": true, "added_users": 2, "added_groups": 1}`, counting only the new ones. **Errors:** `400` when nothing is chosen, more than 100 at once, or an unknown role; `404` with `missing_users` or `missing_groups` for anyone who isn't in the organization (requestors are reported as missing).
 - `GET workspaces/{slug}/members/candidates/?kind=user|group&q=`: who can still be added (see [candidates](#candidates)).
 - `PATCH workspaces/{slug}/members/{id}/` with `{"role": "owner"}`.
 - `DELETE workspaces/{slug}/members/{id}/` → `204`. They stay in the organization.

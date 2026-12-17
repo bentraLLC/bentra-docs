@@ -16,7 +16,7 @@ Open **Settings → Users**. Owners, admins and members can see the list; owners
 On **Settings → Users**, select **Invite User**.
 </Step>
 <Step title="Enter their email and a role">
-Choose **Requester (request portal only)**, **Member**, **Admin** or **Owner**. Only owners can invite an owner.
+Choose **Requestor (request portal only)**, **Member**, **Admin** or **Owner**. Only owners can invite an owner.
 </Step>
 <Step title="Send">
 Select **Send Invite**. Bentra emails them a link that's valid for 7 days.
@@ -25,10 +25,10 @@ Select **Send Invite**. Bentra emails them a link that's valid for 7 days.
 
 The invitation appears under **Pending Invitations** until it's accepted or expires. To cancel it, select **Revoke**.
 
-You can't invite someone who's already a member or already has a pending invitation. Members, admins and owners take a seat, so inviting one fails when the organization is at its plan's user limit; requesters don't take a seat but need a plan with the [request portal](/guides/request-portal). See [Plans and limits](/plans).
+You can't invite someone who's already a member or already has a pending invitation. Members, admins and owners are platform users, so inviting one fails when the organization is at its plan's platform user limit. Requestors don't count as platform users, but need a plan with the [request portal](/guides/request-portal): Business or Enterprise. See [Plans and limits](/plans).
 
 <Tip>
-With single sign-on, people at your verified domains can be added automatically the first time they sign in, as requesters or members. See [member provisioning](/authentication/setup-sso#3-member-provisioning).
+With single sign-on, people at your verified domains can be added automatically the first time they sign in, as requestors or members. See [member provisioning](/authentication/setup-sso#3-member-provisioning).
 </Tip>
 
 ### Change a role
@@ -36,8 +36,8 @@ With single sign-on, people at your verified domains can be added automatically 
 Pick the new role in the person's row on **Settings → Users**. The change applies straight away.
 
 - Only owners can make someone an owner, or change or remove an owner. An organization always keeps at least one owner.
-- Making someone a **Requester** removes them from every workspace and revokes their API tokens.
-- Changing a requester to another role gives them a seat in the default workspace, and needs a free seat on your plan.
+- Making someone a **Requestor** frees a platform user, removes them from every workspace and revokes their API tokens.
+- Changing a requestor to another role makes them a platform user: it adds them to the default workspace, and needs a free platform user on your plan.
 
 ### Remove someone
 
@@ -51,7 +51,7 @@ Requests they submitted and runs they started stay in the organization's history
 
 ## Workspaces
 
-Every organization has a **default workspace**. Every member except requesters gets a seat in it, and it can't be deleted.
+Every organization has a **default workspace**. Every member except requestors gets a seat in it, and it can't be deleted.
 
 ### Create a workspace
 
@@ -67,7 +67,7 @@ Switch to the workspace, then open **Settings → Members** (under **Workspace**
 - change a person's or a group's role in their row;
 - remove someone with **Remove**. They stay in the organization.
 
-People are listed under **Members** and groups under **Groups**. Requesters can't join workspaces.
+People are listed under **Members** and groups under **Groups**. Requestors can't join workspaces.
 
 ### Rename or delete a workspace
 

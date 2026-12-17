@@ -11,6 +11,7 @@ A personal access token lets a script, a CI pipeline or an AI agent call Bentra 
 - Personal tokens carry the `*` scope: every scope. See [Scopes](/reference/api/overview#scopes).
 - A token belongs to one organization. Create a separate token in each organization you work in.
 - You see and manage only your own tokens.
+- On Free, an organization has one active personal token, shared across all its members. Paid plans have no limit. AI agents connected through the [MCP server](/ai/mcp-server) don't use it up.
 
 ## Create a token
 
@@ -42,7 +43,7 @@ Open the menu on the token's row and click **Delete token**. The token stops wor
 Bentra also revokes tokens for you:
 
 - When someone is removed from the organization, all their tokens for it are revoked.
-- When someone's role changes to requester, their tokens are revoked. Requesters can't use API tokens.
+- When someone's role changes to requestor, their tokens are revoked. Requestors can't use API tokens.
 
 ## Use a token with the API
 

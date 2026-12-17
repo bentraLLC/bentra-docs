@@ -70,7 +70,7 @@ When someone signs in through an organization's SSO and isn't a member yet, Bent
 | Setting | Result |
 |---|---|
 | Don't add them (default) | No membership. They need an invitation. |
-| Requester | They join as a requester and land in the request portal. |
+| Requestor | They join as a requestor and land in the request portal. |
 | Member | They join as a member, with a seat in the default workspace. |
 
 A membership is only created when all of these are true:
@@ -84,6 +84,6 @@ Every join and every refusal is recorded as an authentication event.
 ## Who can set it up
 
 - **Plan.** SSO is an Enterprise feature: the organization's license needs the `sso` feature. Self-hosted installs have every feature. For now, Bentra activates Enterprise from its side.
-- **Permission.** Org admins and owners, through the `org.manage_settings` permission, manage SSO in **Settings → Authentication**. The page is hidden from other members and requesters.
+- **Permission.** Org admins and owners, through the `org.manage_settings` permission, manage SSO in **Settings → Authentication**. The page is hidden from other members and requestors.
 
 Next: [Set up SSO](/authentication/setup-sso) · [API](/reference/api/sso)

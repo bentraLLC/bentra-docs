@@ -86,6 +86,15 @@ The run, why it failed, and each attempt (latest first) with its steps.
 }
 ```
 
+While the run is `queued`, `queue` says why it's waiting (otherwise it's `null`):
+
+```json
+"queue": {"reason": "concurrency_limit", "running": 5, "limit": 5,
+          "message": "Your organization is running 5 of 5 concurrent runs. This run starts when one finishes."}
+```
+
+`reason` is `concurrency_limit` (see [Concurrent runs](/plans#concurrent-runs)) or `waiting_for_runner`, which has no `running` or `limit`.
+
 Each step also has `outputs` (what the step returned, see [Step outputs](/reference/workflow-syntax#step-outputs)) and `decision`. For a step with [`if`](/reference/workflow-syntax#steps--if), `decision` holds the `expression`, the `values` it read and the `result`, or an `error` when it could not be decided. It is `null` for a step without a condition.
 
 ```json

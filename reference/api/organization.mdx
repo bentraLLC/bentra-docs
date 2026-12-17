@@ -120,9 +120,9 @@ Pools a workflow can be pinned to with [`PATCH workflows/{id}/`](/reference/api/
 
 ## Request portal branding
 
-The request portal (`/orgs/<org>/portal/`) shows the portal name, welcome message, icon or logo, brand and accent colours and font. Needs a plan with the request portal (Team and up); otherwise `402`.
+The request portal (`/orgs/<org>/portal/`) shows the portal name, welcome message, icon or logo, brand and accent colours and font. Needs a plan with the request portal (Business and Enterprise); otherwise `402`.
 
-**Permission:** reading needs the `read:org` scope; changing needs `manage:org` and `org.manage_settings` (owners and admins). Requesters (portal-only members) can't use these endpoints.
+**Permission:** reading needs the `read:org` scope; changing needs `manage:org` and `org.manage_settings` (owners and admins). Requestors (portal-only members) can't use these endpoints.
 
 ### `GET branding/`
 
@@ -169,7 +169,7 @@ Removes the image and returns the branding.
 
 The organization's own list of categories for finding request forms: the portal's sidebar and the Forms list filter by them. New organizations start with eight: Access & permissions, Infrastructure, Data & databases, Developer tools, Security & credentials, Operations & incidents, People & onboarding, Other requests. Available on every plan. A form is filed under any number of them with [`categories`](/reference/api/workflows#patch-workflowsidsettings) in its settings.
 
-**Permission:** every member except requesters can list them; changing them needs `org.manage_settings` (owners and admins).
+**Permission:** every member except requestors can list them; changing them needs `org.manage_settings` (owners and admins).
 
 ### `GET form-categories/`
 

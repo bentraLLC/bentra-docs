@@ -26,7 +26,7 @@ flowchart LR
     AP --> Can
 ```
 
-1. Their **organization role**: Owner, Admin, Member or Requester.
+1. Their **organization role**: Owner, Admin, Member or Requestor.
 2. The **workspaces** they belong to.
 3. Their **workspace role** in each workspace (Owner or Member), and their **workflow roles**: Editor or Admin on individual workflows, given to them directly or through a group.
 4. Whether they're a **designated approver** on a workflow, directly or through a group.
@@ -35,7 +35,7 @@ flowchart LR
 
 Every person has exactly one organization role.
 
-| | Owner | Admin | Member | Requester |
+| | Owner | Admin | Member | Requestor |
 |---|:-:|:-:|:-:|:-:|
 | Use the [request portal](/guides/request-portal) | Yes | Yes | Yes | Yes |
 | Approve requests where designated | Yes | Yes | Yes | Yes |
@@ -50,9 +50,9 @@ Every person has exactly one organization role.
 | Billing, authentication (SSO) and portal branding | Yes | Yes | | |
 | Grant, change or remove the Owner role | Yes | | | |
 | Delete the organization | Yes | | | |
-| Takes a seat | Yes | Yes | Yes | No |
+| Counts as a platform user | Yes | Yes | Yes | No |
 
-An organization always keeps at least one owner. Requesters exist only on plans with the request portal.
+An organization always keeps at least one owner. Requestors exist only on plans with the request portal.
 
 ### Workspaces
 
@@ -66,9 +66,9 @@ A workspace holds a team's workflows, forms, requests and runs, and owns connect
 | Add and remove users and groups in the workspace | Yes | |
 | Admin on every workflow in the workspace | Yes | |
 
-- Every member except requesters gets a seat in the organization's **default workspace**.
+- Every member except requestors gets a seat in the organization's **default workspace**.
 - Whoever creates a workspace joins it as its owner. Workspace owners, and organization owners and admins, add and remove its members.
-- Requesters can't join workspaces.
+- Requestors can't join workspaces.
 
 Workspace membership is what lets someone see a workflow; there is no separate view role. Changing a workflow needs a [workflow role](#workflow-roles). Organization owners and admins can do everything in every workspace.
 
@@ -114,7 +114,7 @@ If your organization syncs groups from its identity provider through directory s
 
 ### Approvers
 
-A workflow's **designated approvers** are picked from the members of its workspace, plus the organization's requesters, who approve from the portal. Approvers can be people or groups; a group must have access to the workspace.
+A workflow's **designated approvers** are picked from the members of its workspace, plus the organization's requestors, who approve from the portal. Approvers can be people or groups; a group must have access to the workspace.
 
 The workflow's Admins, the workspace's owners and organization owners and admins can also approve, reject or request changes on any request. They aren't listed as approvers anywhere in the app, on purpose: the list shows only the people expected to act. See [Requests and approvals](/guides/requests-and-approvals).
 
@@ -126,9 +126,9 @@ A request workflow's form settings decide who can find the form:
 - **Listed in Forms section**: off makes the form reachable by direct link only.
 - **Show in request portal**: everyone in the organization can find and submit it from the portal.
 
-### Requesters
+### Requestors
 
-Requesters are for the people who only ask for things: they use the portal, follow their own requests, and approve where designated. They don't take a seat. See [Request portal](/guides/request-portal).
+Requestors are for the people who only ask for things: they use the portal, follow their own requests, and approve where designated. They don't count as platform users, and need a Business or Enterprise plan. See [Request portal](/guides/request-portal).
 
 ## Part 2: How we recommend setting up Bentra
 
@@ -141,7 +141,7 @@ The principles:
 - **Few owners and admins.** Owners and admins can do everything everywhere. Two owners is enough to avoid a lockout; keep admins to the people who run Bentra itself.
 - **Workspaces per team, roles per workflow.** A workspace groups a team's work, and everyone in it can see that work; workflow roles decide who can change each workflow.
 - **Groups, not individuals.** Grant workspace access, roles and approval to groups, so access follows people when they join, move or leave.
-- **Requesters for everyone else.** Most employees only need to ask for things. Make them requesters and publish forms to the portal.
+- **Requestors for everyone else.** Most employees only need to ask for things. Make them requestors and publish forms to the portal.
 - **Least privilege.** Workspace membership for people who only need to see and submit, Editor for the people who maintain a workflow, Admin for whoever decides who else can change it. Keep **Skip approval** for automation that genuinely needs it.
 
 ### Example: a 250-person company with three engineering teams
@@ -166,7 +166,7 @@ flowchart TB
             PA[prod-approvers]
             SA[staging-approvers]
         end
-        Req["~200 requesters<br/>use the portal"]
+        Req["~200 requestors<br/>use the portal"]
     end
     GP --> Platform
     GD --> Data
@@ -177,7 +177,7 @@ flowchart TB
 
 <Steps>
 <Step title="Roles">
-Make two people **Owners** and the Platform leads **Admins**. Everyone in the engineering teams is a **Member**. Everyone else is a **Requester**. With SSO, set [member provisioning](/authentication/setup-sso#3-member-provisioning) to **Add them as requester**, so new employees can use the portal the first time they sign in, and invite engineers as members.
+Make two people **Owners** and the Platform leads **Admins**. Everyone in the engineering teams is a **Member**. Everyone else is a **Requestor**. With SSO, set [member provisioning](/authentication/setup-sso#3-member-provisioning) to **Add them as requestor**, so new employees can use the portal the first time they sign in, and invite engineers as members.
 </Step>
 <Step title="Groups">
 Create one group per team: `platform-team`, `data-team`, `app-team`. Add approval groups that cut across teams: `prod-approvers` (senior engineers from each team) and `staging-approvers`. Make each team lead an owner of their team's group so they manage membership themselves. If you use directory sync, mirror these groups from your IdP instead.
@@ -203,7 +203,7 @@ How a production access request flows through this setup:
 
 ```mermaid
 sequenceDiagram
-    participant R as Requester (portal)
+    participant R as Requestor (portal)
     participant B as Bentra
     participant A as prod-approvers
     participant Run as Runner
@@ -232,7 +232,7 @@ flowchart LR
 - Use the **default workspace** for everything.
 - Create an `engineers` group and give it **Editor** on each workflow, so new hires get access by joining the group.
 - Create an `approvers` group of two or three senior engineers and make it the approver group on production workflows, with **Required Approvals** set to 1.
-- If people outside engineering ask for things, invite them as **Requesters** and publish those forms to the portal.
+- If people outside engineering ask for things, invite them as **Requestors** and publish those forms to the portal.
 
 ## Related
 

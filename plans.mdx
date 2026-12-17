@@ -3,51 +3,74 @@ title: "Plans and limits"
 description: "What each Bentra plan includes, and what happens when you reach a limit."
 ---
 
-Every organization belongs to an **account**. The account has a **plan**, which sets the limits and features for each of its organizations. Enterprise contracts can change any limit.
+Every organization belongs to an **account**. The account has a **plan**, which sets the limits and features for each of its organizations. Runs are unlimited on every plan: they execute on your own [runners](/runners/install).
 
 | | Free | Team | Business | Enterprise |
 |---|---|---|---|---|
 | Organizations per account | 1 | 1 | 3 | Unlimited |
-| Users (requesters are free) | 3 | 10 | 100 | Unlimited |
+| Price | $0 | $499 a month | $1,499 a month | Custom |
+| Platform users | 3 | 10 | 100 | Custom |
+| Requestors | N/A | N/A | Unlimited | Unlimited |
 | Workflows | 5 | Unlimited | Unlimited | Unlimited |
 | Runners | 1 | 3 | 10 | Unlimited |
 | Runner pools | 1 | 1 | 2 | Unlimited |
 | Enabled schedules | 2 | 20 | 50 | Unlimited |
-| Runs per month | 300 | 1,000 | 5,000 | Unlimited |
-| Runs in progress at once | 1 | 5 | 20 | Unlimited |
+| Personal API tokens | 1 | Unlimited | Unlimited | Unlimited |
+| Concurrent runs | 1 | 5 | 20 | Custom |
+| Monthly runs | Unlimited | Unlimited | Unlimited | Unlimited |
 | Run log retention (days) | 3 | 14 | 30 | 30 |
 | Audit log retention (days) | 90 | 90 | 90 | 365 |
 | API requests per minute | 300 | 1,200 | 3,000 | Unlimited |
-| [Request portal](/guides/request-portal) | | Included | Included | Included |
+| [Request portal](/guides/request-portal) | | | Included | Included |
+| [Request portal branding](/guides/request-portal) | | | Included | Included |
 | [Notifications](/guides/notifications) to any email address | | | Included | Included |
-| SSO, SCIM, audit logs | | | | Included |
+| SSO/SAML, SCIM, advanced audit | | | | Included |
 
 Any limit can be raised on request: email [sales@bentralabs.com](mailto:sales@bentralabs.com). A large increase may change the price. Upgrade, change or cancel a plan in **Settings → Billing**. See [Billing](/guides/billing).
+
+## Platform users and requestors
+
+| | Platform users | Requestors |
+|---|---|---|
+| Who | Owners, admins and members: the people who build, run and manage workflows | Everyone else who needs to ask for something |
+| Where they work | The Bentra app, and the portal where the plan includes it | Only the [request portal](/guides/request-portal) |
+| Plans | Every plan, up to its limit | Business and Enterprise, unlimited |
+
+A requestor doesn't use up a platform user. Promoting one to member, admin or owner needs a free platform user on the plan. The same person can be a requestor in one organization and a member in another.
+
+## Concurrent runs
+
+A concurrent run is a run a runner is executing right now. The limit covers the whole organization, across all its workspaces and runner pools.
+
+- **At the limit, new runs wait.** They are accepted, stay **Queued** and start, oldest first, as others finish. Nothing is refused or lost.
+- **What uses a slot**: only a run that is **Running**. A queued run, and a run stopped at an [approval step](/guides/approval-steps), don't.
+- **When a slot frees up**: when the run succeeds, fails, times out or stops for approval. If a runner disappears mid-run, Bentra ends the run and frees its slot.
+- **Runners are a separate limit.** A Docker runner starts one container per run and counts as one runner, however many it starts.
 
 ## How limits behave
 
 - **Limits only stop new things.** Nothing you already have is disabled or deleted when you're over a limit.
-- **Users** count owners, admins and members. Requesters (portal-only) are free and unlimited.
+- **Limits apply to each organization.** On a Business account with three organizations, each has its own 100 platform users, 10 runners and 20 concurrent runs.
+- **Platform users** include everyone except requestors. At the limit you can't invite or promote anyone until you free a place or upgrade.
 - **Workflows**: archived workflows don't count. Restoring one counts again.
 - **Runners** count the runners connected across all pools. A runner over the limit is refused until another one stops. See [Install a runner](/runners/install).
-- **Runs per month** count every run of every workflow, whatever its type and whatever started it. They reset on the 1st (UTC). At the limit, forms, the API, the portal, schedules and manual triggers stop accepting new runs until the month resets.
-- **Runs in progress at once**: runs over the limit wait in the queue until one finishes. The runner limit also caps how many run at once.
+- **Personal API tokens** count the active tokens of everyone in the organization together. Expired and deleted tokens don't count, and neither do AI agents connected through the [MCP server](/ai/mcp-server).
 - **Audit log retention**: Bentra records audit events on every plan and keeps them this long. Viewing them (**Settings → Audit log**) is on Enterprise.
 - **API requests per minute** count the organization's API token and MCP calls together; using the app doesn't spend them. Over the limit, calls get `429` until the minute passes.
 - **Notifications**: every plan can email members, groups and addresses at your verified SSO domains. Other addresses need Business or Enterprise. See [Notifications](/guides/notifications#who-you-can-add).
-- **Usage**: **Settings → Billing** shows the plan, the limits and this month's usage (workflows, runs, users, runners and pools) to owners and admins. The Workflows and Runs lists show a banner from 80% of a limit.
+- **Usage**: **Settings → Billing** shows the plan, the limits and current usage to owners and admins. The Workflows list shows a banner from 80% of its limit, and the Runs list says when runs are waiting for a free slot.
 
 ## When a plan ends
 
 - **Cancelled subscription**: the plan stays until the end of the period you paid for, then the organization moves to Free. Billing shows the date beforehand.
 - **Failed payment**: the plan stays while the payment is retried, and Billing shows a warning.
-- **Unpaid or ended subscription**: the organization moves to Free and keeps all its data. Free limits then apply to anything new.
+- **Unpaid or ended subscription**: the organization moves to Free and keeps all its data. Free limits then apply to anything new. If the old plan had the request portal, the portal closes and its settings are kept for when you upgrade.
 - **Contract with an end date** (Enterprise): Billing warns 30 days ahead. For 7 days after the end date everything keeps working. Then the organization is read-only until day 30, after which only owners and admins can sign in, to **Settings → Billing**, and API, MCP and runner tokens stop working. Data is kept.
 
 ## Organizations and their IDs
 
 - Anyone can sign up and create an organization. It starts on **Free** on its own account.
 - **Free and Team allow one organization per person.** What counts is the organization you created, not the Owner role: if someone makes you an owner of their organization, you can still create your own, and an organization you created still counts after you hand ownership to someone else. To start over, delete the organization you created (**Settings → Organization**), which also removes its account. Its slot is free straight away, so you can create a new one. An organization with an active subscription can't be deleted until the subscription is set to cancel. See [Organization settings](/guides/organization-settings).
-- **Requesters** (portal-only members) can't create organizations.
+- **Requestors** (portal-only members) can't create organizations.
 - **Business and Enterprise accounts** add organizations from **Settings → Billing → New organization** (owners and admins), or with `POST account/organizations/`: up to 3 on Business, any number on Enterprise. New organizations join the same account and plan.
 - **Names don't have to be unique.** An organization's URL ID (`/orgs/<id>/`, the API's `slug`) is 12 random characters generated at creation. It never comes from the name and never changes. **Settings → Organization** shows it as *URL ID*.
