@@ -55,6 +55,7 @@ claude mcp add bentra \
 | Administration | `get_organization`, `update_organization`, `list_account_organizations`, `create_account_organization`, `get_portal_branding`, `update_portal_branding`, `upload_portal_logo`, `remove_portal_logo`, `list_form_categories`, `create_form_category`, `update_form_category`, `reorder_form_categories`, `delete_form_category`, `list_members`, `change_member_role`, `remove_member`, `list_invitations`, `invite_member`, `revoke_invitation`, `create_workspace`, `update_workspace`, `delete_workspace`, `list_workspace_members`, `list_workspace_groups`, `add_workspace_member`, `change_workspace_member_role`, `remove_workspace_member`, `list_groups`, `get_group`, `list_group_members`, `create_group`, `update_group`, `delete_group`, `add_group_member`, `remove_group_member`, `add_group_owner`, `remove_group_owner`, `grant_group_workspace_access`, `revoke_group_workspace_access` | [Administration](/reference/api/administration), [Organization](/reference/api/organization#request-portal-branding) |
 | Audit log (Enterprise) | `list_audit_events` | |
 | Modules | `list_modules`, `get_module`, `list_module_versions`, `get_module_version`, `get_module_action`, `inspect_module_source`, `register_module`, `update_module`, `update_module_source`, `refresh_module`, `delete_module`, `validate_module`, `set_active_module_version`, `get_module_publication`, `list_module_publications`, `set_module_version_status` | [Modules](/reference/api/modules) |
+| Enterprise account (account admins) | `list_accounts`, `get_account`, and tools for the account's admins, users, invitations, groups, organizations, service principals, sign-in setup, previews and audit log | [Account API and MCP](/account/api) |
 | Single sign-on | `get_sso`, `update_sso`, `add_sso_domain`, `verify_sso_domain`, `remove_sso_domain`, `get_sso_setup_link` | [Single sign-on](/reference/api/sso) |
 | Your preferences | `get_preferences`, `update_preferences` (theme) | [Organization settings](/guides/organization-settings) |
 
@@ -86,6 +87,7 @@ These take or mint secrets, so the agent can't do them. It points you to the rig
 - adding, changing or removing VCS connectors (**Settings → Connectors**)
 - runner pools and runner tokens (**Settings → Runner Pools**)
 - personal API tokens (**Settings → API Access**)
-- connecting an identity provider for SSO: the agent can manage allowed domains and provisioning and give you a setup link (`get_sso_setup_link`), but you complete setup in the WorkOS assistant
+- account API tokens and service principal tokens (the [account console](/account/overview))
+- connecting an identity provider for SSO: the agent can manage allowed domains and provisioning and give you a setup link (`get_sso_setup_link`, or `get_account_setup_link` on an account with the console), but you complete setup in the WorkOS assistant
 - credentials for module steps: you store them as secret variables in Bentra, and the agent refers to them in the step's `module.auth`
 - secret variable values: the agent can set them if you give them, but should ask you to enter them in Bentra instead

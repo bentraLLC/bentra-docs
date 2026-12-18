@@ -1,0 +1,65 @@
+---
+title: "The account console"
+description: "One place to administer every organization on an Enterprise account."
+---
+
+An Enterprise customer's **account** holds all of its Bentra organizations. The account console is where the account's administrators manage what those organizations share: people, groups, service principals, sign-in and the organizations themselves.
+
+Organizations keep running themselves. Each one still has its own workflows, requests, runs, workspaces, settings and roles. The account console sits above them; it doesn't replace organization settings.
+
+<Info>
+The account console is part of the Enterprise plan. See [Plans and limits](/plans).
+</Info>
+
+## Open it
+
+On the organization picker (the page you land on after signing in), an **Account** section lists each account you administer. Select it to open the console. You only see accounts where you are an account admin.
+
+| Section | What it manages |
+|---|---|
+| [Users](/account/users) | Everyone in the account, their status, and which organizations and workspaces they're in |
+| [Groups](/account/groups) | Groups of account users, assigned to organizations and workspaces |
+| [Service principals](/account/service-principals) | Identities for automation, with their own tokens |
+| Organizations | Every organization on the account, and creating a new one |
+| [Authentication](/account/authentication) | The account's single sign-on connection, directory and domains |
+| Previews | Features in preview you can switch on for the whole account |
+| Audit log | Changes made to the account itself |
+| API tokens | Tokens for the [account API](/account/api) |
+
+## Account admins and organization admins are different
+
+These two roles are separate in both directions.
+
+| | Account admin | Organization owner or admin |
+|---|---|---|
+| Manages | The account: its users, groups, service principals, sign-in, organizations | One organization: its workflows, workspaces, settings, members |
+| Can open the account console | Yes | No, unless they are also an account admin |
+| Can open an organization | Only organizations they are a member of | Their own organization |
+
+- **Being an account admin gives no access to any organization.** An account admin who needs to work inside one is added to it like anyone else.
+- **Owning an organization gives no account rights.** An organization owner can't open the account console or change the account's sign-in setup.
+
+### Who the first account admins are
+
+When an account first gets the console, the owners of its organizations at that moment become its account admins. That happens once. After that, account admins are added and removed by hand:
+
+- On **Users**, open a person and select **Make admin** or **Remove admin**.
+- An account always keeps at least one admin: the last one can't be removed or suspended.
+
+If an account ends up with no admin who can sign in, contact Bentra support.
+
+## Organizations
+
+**Organizations** lists every organization on the account with its ID and how many platform users and requestors it has.
+
+To add one, select **Create organization**, give it a name and name its **owner** by email. The owner must already be in the account. Whoever you name owns the new organization; you don't get access to it yourself unless you name yourself. New organizations count against the plan's organization limit and use the account's sign-in setup with nothing further to configure.
+
+Deleting an organization is done in that organization's own **Settings → Organization**.
+
+## Previews
+
+**Previews** lists features Bentra is still finishing that your account may try. Switching one on makes it available in every organization on the account. It doesn't change anyone's permissions. When nothing is in preview the page says so.
+
+## Audit log
+
+The account has its own audit log, separate from each organization's. It records changes to the account itself: account admins, users and invitations, groups and their assignments, service principals and their tokens, sign-in domains, previews and account API tokens. What happens inside an organization is in that organization's audit log.

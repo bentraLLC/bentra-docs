@@ -1,0 +1,50 @@
+---
+title: "Account users"
+description: "See everyone in the account, invite people, and decide which organizations and workspaces they can use."
+---
+
+**Users** in the [account console](/account/overview) lists everyone in the account: every person who belongs to any of its organizations, who was invited to the account, or who arrived through single sign-on or your directory.
+
+Being in the account gives no access by itself. A person can use an organization only when they are assigned to it, directly or through a [group](/account/groups).
+
+## Find someone
+
+Search by name or email, and filter by role (account admins) or status. Each row shows the organizations the person is in. Select a name to open their page.
+
+| Status | Meaning |
+|---|---|
+| Active | In the account. Can use whatever they are assigned to. |
+| Suspended | Shut out of every organization in the account. Nothing they have is removed. |
+| Removed | Taken out of the account and every organization on it. Shown only when you filter for it. |
+
+## Invite someone
+
+1. On **Users**, select **Invite user** and enter their email.
+2. Bentra emails them a link that's valid for 7 days.
+3. When they accept, they are in the account with no access yet. Open their page and add them to an organization.
+
+Pending invitations are listed below the users. Select **Revoke** to cancel one.
+
+## Give someone access
+
+On a person's page:
+
+- **Add to organization** puts them in one of the account's organizations with a role: Owner, Admin, Member or Requestor. They need a free seat in that organization's plan.
+- The **Role** menu changes their role in an organization.
+- Under **Workspaces**, add them to a workspace as Member or Owner, or remove them from one. They must be in the organization first, as more than a requestor.
+- **Remove** takes them out of an organization. They lose its workspaces, roles and API tokens, and stay in the account.
+
+An account admin can make someone an organization's owner. An organization always keeps at least one owner: the last one can't be demoted or removed.
+
+Someone who is in an organization through a [group](/account/groups) can't be removed from it one by one. Remove them from the group, or the group from the organization.
+
+## Suspend or remove someone
+
+| Action | What happens | Undo |
+|---|---|---|
+| **Suspend** | They can't open any organization in the account, by signing in or with an API token. Their organizations, workspaces and roles are kept. | **Reactivate** restores exactly what they had. |
+| **Remove from account** | They are removed from every organization in the account, with their workspace and workflow roles, and their API tokens are revoked. | Can't be undone. Invite them again, or add them to an organization again. |
+
+Signing in, your directory, or joining another organization never undoes a suspension or a removal. Only an account admin does.
+
+Removing someone is refused if they are the last owner of an organization. Make someone else an owner of it first.

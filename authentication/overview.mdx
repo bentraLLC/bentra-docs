@@ -7,7 +7,7 @@ Bentra separates two questions:
 - **Who are you?** That's authentication. WorkOS AuthKit answers it, with email and password, social login or your company's single sign-on (SSO).
 - **What can you access?** That's authorization. Bentra answers it from your membership in an organization: your role there, your workspaces and your workflow roles.
 
-Signing in through SSO never grants access on its own. A person needs a membership in the Bentra organization, either from an invitation or from the organization's [member provisioning](/authentication/setup-sso#3-member-provisioning) setting.
+Signing in through SSO never grants access on its own. A person needs a membership in the Bentra organization: from an invitation, from an assignment in the [account console](/account/overview), or from the organization's [member provisioning](/authentication/setup-sso#3-member-provisioning) setting.
 
 ## The sign-in flow
 
@@ -21,7 +21,7 @@ Bentra uses AuthKit's hosted sign-in page, then runs its own Django session:
     - first by the stable WorkOS user id;
     - then by email, but only if WorkOS says the email is verified;
     - if neither matches, Bentra creates a new user.
-4. If they signed in through an organization's SSO, Bentra may add them to that organization (just-in-time provisioning, below).
+4. If they signed in through an account's SSO, Bentra adds them to the account, and to each of its organizations that has switched just-in-time provisioning on (below).
 5. Bentra starts its own session. Organization roles and permissions apply from here, exactly as they do for password users.
 
 ```mermaid
@@ -42,15 +42,17 @@ sequenceDiagram
     B-->>U: session → organization
 ```
 
-## One SSO setup per organization
+## One SSO setup per account
 
-SSO belongs to a Bentra **organization**. Each organization that sets up SSO gets its own WorkOS organization, which holds:
+SSO belongs to your **account**, which holds all of your Bentra organizations. The account has one WorkOS organization, which holds:
 
-- **SSO connections**: one or more identity providers. For example, Entra ID for `acme.com` and Okta for an acquired company.
-- **Domains**: the email domains the organization has proven it owns, with a DNS TXT record.
-- **Directory Sync** (SCIM) directories.
+- **One SSO connection**: your identity provider, such as Entra ID or Okta.
+- **Domains**: the email domains you have proven you own, with a DNS TXT record.
+- **One Directory Sync** (SCIM) directory.
 
-Bentra stores only the link between the two organizations and its own provisioning setting. Everything else is read live from WorkOS.
+Every organization on the account uses that one setup, and a new organization needs nothing more. An account has a single connection and a single directory; connecting several identity providers isn't supported.
+
+Bentra stores only the link to that WorkOS organization and each organization's own automatic-join setting. Everything else is read live from WorkOS.
 
 ## Domains and the sign-in policy
 
@@ -65,7 +67,7 @@ A domain must be proven with DNS before it's verified. Otherwise one organizatio
 
 ## Just-in-time membership
 
-When someone signs in through an organization's SSO and isn't a member yet, Bentra checks the organization's provisioning setting:
+When someone signs in through an account's SSO, Bentra checks each of its organizations they aren't a member of. Each organization has its own provisioning setting:
 
 | Setting | Result |
 |---|---|
@@ -76,7 +78,9 @@ When someone signs in through an organization's SSO and isn't a member yet, Bent
 A membership is only created when all of these are true:
 
 - the sign-in method was SSO;
-- the email's domain is one of the organization's **verified** domains;
+- the email's domain is one of the account's **verified** domains;
+- the organization has a free seat for them;
+- an account admin hasn't suspended or removed them;
 - the person isn't already a member. Existing members keep their role and are never downgraded.
 
 Every join and every refusal is recorded as an authentication event.
@@ -84,6 +88,6 @@ Every join and every refusal is recorded as an authentication event.
 ## Who can set it up
 
 - **Plan.** SSO is an Enterprise feature: the organization's license needs the `sso` feature. Self-hosted installs have every feature. For now, Bentra activates Enterprise from its side.
-- **Permission.** Org admins and owners, through the `org.manage_settings` permission, manage SSO in **Settings → Authentication**. The page is hidden from other members and requestors.
+- **Permission.** On an account with the [account console](/account/overview), account admins manage SSO under **Authentication** there; each organization's **Settings → Authentication** shows it for reference, and that organization's admins still choose its own provisioning setting. On a plan with SSO and no console, org admins and owners manage it in **Settings → Authentication**.
 
 Next: [Set up SSO](/authentication/setup-sso) · [API](/reference/api/sso)

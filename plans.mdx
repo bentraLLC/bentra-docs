@@ -25,6 +25,7 @@ Every organization belongs to an **account**. The account has a **plan**, which 
 | [Request portal branding](/guides/request-portal) | | | Included | Included |
 | [Notifications](/guides/notifications) to any email address | | | Included | Included |
 | SSO/SAML, SCIM, advanced audit | | | | Included |
+| [Account console](/account/overview): account admins, account groups, service principals | | | | Included |
 
 Any limit can be raised on request: email [sales@bentralabs.com](mailto:sales@bentralabs.com). A large increase may change the price. Upgrade, change or cancel a plan in **Settings → Billing**. See [Billing](/guides/billing).
 
@@ -72,5 +73,5 @@ A concurrent run is a run a runner is executing right now. The limit covers the 
 - Anyone can sign up and create an organization. It starts on **Free** on its own account.
 - **Free and Team allow one organization per person.** What counts is the organization you created, not the Owner role: if someone makes you an owner of their organization, you can still create your own, and an organization you created still counts after you hand ownership to someone else. To start over, delete the organization you created (**Settings → Organization**), which also removes its account. Its slot is free straight away, so you can create a new one. An organization with an active subscription can't be deleted until the subscription is set to cancel. See [Organization settings](/guides/organization-settings).
 - **Requestors** (portal-only members) can't create organizations.
-- **Business and Enterprise accounts** add organizations from **Settings → Billing → New organization** (owners and admins), or with `POST account/organizations/`: up to 3 on Business, any number on Enterprise. New organizations join the same account and plan.
+- **Business accounts** add organizations from **Settings → Billing → New organization** (owners and admins), or with `POST account/organizations/`: up to 3. **Enterprise accounts** add any number from the [account console](/account/overview#organizations) (account admins), naming each one's owner. New organizations join the same account and plan.
 - **Names don't have to be unique.** An organization's URL ID (`/orgs/<id>/`, the API's `slug`) is 12 random characters generated at creation. It never comes from the name and never changes. **Settings → Organization** shows it as *URL ID*.

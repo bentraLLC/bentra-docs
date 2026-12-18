@@ -1,0 +1,72 @@
+---
+title: "Account API and MCP"
+description: "Manage an account from scripts and AI agents."
+---
+
+Everything in the [account console](/account/overview) is also available through the account API and Bentra's MCP server. All three use the same rules: only an account admin of an account can manage it, and only while the plan includes the console.
+
+## Account API tokens
+
+The account API takes its own kind of token. An organization API token doesn't work on it, and an account token doesn't work on an organization's API.
+
+1. In the account console, open **API tokens** and select **Create token**.
+2. Choose **Read and change** or **Read only**, and how long it lasts (up to 365 days).
+3. Copy the token. It's shown once.
+
+A token acts as the admin who made it. It stops working the moment they stop being an account admin.
+
+| Scope | Allows |
+|---|---|
+| `read:account` | Reading the account, its users, groups, service principals, organizations, sign-in setup, previews and audit log |
+| `manage:account` | Changing them |
+
+## Calling the API
+
+The base URL is `/api/v1/accounts/<account id>/`. The account ID is the one in the console's address (`/account/<account id>/`).
+
+```bash
+curl -H "Authorization: Bearer $BENTRA_ACCOUNT_TOKEN" \
+  https://app.bentralabs.com/api/v1/accounts/<account id>/users/
+```
+
+| Path | Methods | What |
+|---|---|---|
+| `/api/v1/accounts/` | GET | The accounts you administer |
+| `…/` | GET | The account |
+| `…/admins/`, `…/admins/<id>/` | GET, POST, DELETE | Account admins |
+| `…/users/`, `…/users/<id>/` | GET, DELETE | Users; DELETE removes one from the account |
+| `…/users/<id>/suspend/`, `…/reactivate/` | POST | Suspend and reactivate |
+| `…/users/<id>/organizations/<org id>/` | PUT, DELETE | A user's role in an organization |
+| `…/users/<id>/organizations/<org id>/workspaces/<slug>/` | PUT, DELETE | A user's role in a workspace |
+| `…/invitations/`, `…/invitations/<id>/` | GET, POST, DELETE | Invitations |
+| `…/groups/`, `…/groups/<id>/` | GET, POST, PATCH, DELETE | Groups |
+| `…/groups/<id>/members/`, `…/members/remove/` | GET, POST | Group members |
+| `…/groups/<id>/organizations/<org id>/[workspaces/<slug>/]` | PUT, DELETE | A group's assignments |
+| `…/organizations/` | GET, POST | Organizations; POST takes `name` and `owner` |
+| `…/service-principals/`, `…/service-principals/<id>/` | GET, POST, PATCH, DELETE | Service principals |
+| `…/service-principals/<id>/disable/`, `…/enable/` | POST | Disable and enable |
+| `…/service-principals/<id>/organizations/<org id>/[workspaces/<slug>/]` | PUT, DELETE | Its assignments |
+| `…/service-principals/<id>/tokens/`, `…/tokens/<id>/` | GET, POST, DELETE | Its tokens; POST takes `organization`, and `rotate: true` to replace one |
+| `…/identity/`, `…/identity/domains/…`, `…/identity/setup-link/` | GET, POST, DELETE | Sign-in setup and domains |
+| `…/identity/organizations/<org id>/` | PUT | An organization's automatic join |
+| `…/previews/`, `…/previews/<key>/` | GET, PUT | Previews |
+| `…/audit/` | GET | The account's audit log |
+
+### Errors
+
+| Status | Meaning |
+|---|---|
+| 401 | No token, or one that is invalid, expired or revoked |
+| 402 | The plan doesn't include the account console, or the feature asked for |
+| 403 | You aren't an account admin, or the token lacks the scope |
+| 404 | The account, or something in it, doesn't exist for you. An account you aren't in always answers 404 |
+| 409 | The change conflicts with something: the last admin, the last owner, too few seats, a name already used |
+
+## MCP
+
+Bentra's [MCP server](/ai/mcp-server) has an `account` toolset with a tool for each of the above, for example `list_account_users`, `assign_user_to_organization`, `create_account_group` and `get_account_identity`.
+
+- **Hosted:** when you connect an agent, tick **Let it administer the account**. It's off by default and offered only to account admins.
+- **Local:** set `BENTRA_ACCOUNT` to the account ID and `BENTRA_ACCOUNT_TOKEN` to an account API token.
+
+Two things an agent can't do: create an account API token, and issue or rotate a service principal's token. A new token is shown once and shouldn't pass through an agent's conversation. Do those in the console.

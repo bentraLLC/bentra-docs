@@ -30,7 +30,16 @@
   },
   "favicon": "/favicon.svg",
   "contextual": {
-    "options": ["copy", "view", "chatgpt", "claude", "perplexity", "mcp", "cursor", "vscode"]
+    "options": [
+      "copy",
+      "view",
+      "chatgpt",
+      "claude",
+      "perplexity",
+      "mcp",
+      "cursor",
+      "vscode"
+    ]
   },
   "styling": {
     "codeblocks": {
@@ -104,6 +113,17 @@
               "modules/publishing",
               "modules/use-in-workflows",
               "runners/modules"
+            ]
+          },
+          {
+            "group": "Enterprise account",
+            "pages": [
+              "account/overview",
+              "account/users",
+              "account/groups",
+              "account/service-principals",
+              "account/authentication",
+              "account/api"
             ]
           },
           {
