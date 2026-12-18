@@ -38,6 +38,10 @@ A service principal has one token per organization. A token works only in that o
 
 An organization's own owners and admins can also issue, rotate and revoke the token of a service principal assigned to their organization, through the organization API.
 
+## If the account leaves Enterprise
+
+Service principals are part of the account console. If the account's plan no longer includes it, every service principal token stops working straight away and no new ones can be issued. Nothing is deleted: the same tokens work again if the plan returns.
+
 ## Disable or delete
 
 - **Disable** stops every token it has, at once. **Enable** makes them work again.
