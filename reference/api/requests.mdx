@@ -24,6 +24,11 @@ Requests that don't need approval start running as soon as they're submitted. If
 | `GET` | `requests/{id}/activity/` | `read:requests` | `get_request_activity` |
 | `GET` | `requests/{id}/comments/` | `read:requests` | `list_request_comments` |
 | `POST` | `requests/{id}/comments/` | `comment:requests` | `add_request_comment` |
+| `GET` | `requests/{id}/comments/{comment}/` | `read:requests` | |
+| `PATCH` | `requests/{id}/comments/{comment}/` | `comment:requests` | `edit_request_comment` |
+| `DELETE` | `requests/{id}/comments/{comment}/` | `comment:requests` | `delete_request_comment` |
+| `PUT` `DELETE` | `requests/{id}/comments/{comment}/reactions/` | `comment:requests` | `react_to_request_comment` |
+| `GET` | `requests/{id}/comments/mentionable/` | `read:requests` | |
 | `POST` | `requests/{id}/cancel/` | `submit:workflow_requests` | `cancel_request` |
 | `POST` | `requests/{id}/approve/` | `approve:workflow_requests` | `approve_request` |
 | `POST` | `requests/{id}/reject/` | `approve:workflow_requests` | `reject_request` |
@@ -118,7 +123,7 @@ Send every answer, not only the changed ones.
 
 ## `GET requests/{id}/activity/`
 
-Everything that happened, newest first. `type` is `created`, `status_change`, `approval`, `comment` or `revision` (the submitter updated the answers; `changes` lists what changed).
+Everything that happened, newest first. `type` is `created`, `status_change`, `approval`, `comment` or `revision` (the submitter updated the answers; `changes` lists what changed). A `comment` entry says that someone commented and carries the comment's id (`is_reply` for a reply); read its text from the comments endpoint. A deleted comment leaves the activity.
 
 ```json
 {
@@ -126,8 +131,8 @@ Everything that happened, newest first. `type` is `created`, `status_change`, `a
   "activity": [
     {"type": "approval", "timestamp": "…", "author": "Bob Lee", "action_type": "approved",
      "action_text": "approved", "notes": "lgtm"},
-    {"type": "comment", "timestamp": "…", "author": "Bob Lee", "content": "Which account?",
-     "is_system": false},
+    {"type": "comment", "timestamp": "…", "author": "Bob Lee", "comment_id": "…",
+     "is_reply": false, "is_system": false},
     {"type": "status_change", "timestamp": "…", "author": "Alice Kim", "previous_status": "Changes requested",
      "new_status": "Pending", "notes": ""},
     {"type": "created", "timestamp": "…", "author": "Alice Kim"}
@@ -137,15 +142,68 @@ Everything that happened, newest first. `type` is `created`, `status_change`, `a
 
 ## `GET requests/{id}/comments/`
 
+The discussion: threads newest first, 20 a page. Each thread is a top-level comment with its `replies`, oldest first. To get the next page, pass `?before=` with the `id` of the last thread you have; `has_more` says whether there is one. `total` counts every comment and reply.
+
 ```json
-{"success": true, "comments": [{"id": "…", "author": "Bob Lee", "content": "Which account?", "created_at": "…"}]}
+{
+  "success": true,
+  "has_more": false,
+  "total": 2,
+  "emoji": ["👍", "❤️", "😂", "🎉", "👀", "🚀", "👎", "😮"],
+  "comments": [
+    {
+      "id": "…", "parent_id": null,
+      "author": {"id": 12, "name": "Bob Lee", "initials": "BL"},
+      "content": "Which **account**?",
+      "content_html": "<p>Which <strong>account</strong>?</p>",
+      "created_at": "…", "edited_at": null, "deleted": false,
+      "reactions": [{"emoji": "👍", "count": 2, "reacted": true, "users": ["Alice Kim", "Bob Lee"]}],
+      "can_edit": false, "can_delete": false,
+      "replies": [{"id": "…", "parent_id": "…", "content": "The prod account.", "…": "…"}]
+    }
+  ]
+}
 ```
+
+- `content` is Markdown: bold, italic, `<u>` underline, `~~strikethrough~~`, lists, links, inline code and fenced code blocks. Name the language on the fence for highlighting: `hcl` (also `terraform`, `opentofu`), `yaml`, `json`, `python`, `javascript`, `typescript`, `bash`, `sql`, `powershell`. Other HTML is shown as text.
+- `content_html` is the same comment rendered and sanitized by Bentra, safe to display.
+- `[@Name](mention:<user id>)` mentions a person; they are emailed once for that comment.
+- A deleted comment that still has replies comes back with `deleted: true`, no `author` and empty text. One without replies is not returned.
+- `reacted`, `can_edit` and `can_delete` are about the caller.
 
 ## `POST requests/{id}/comments/`
 
-`{"content": "The prod account, please."}`. Anyone who can see the request can comment. Up to 5000 characters.
+`{"content": "The prod account, please."}`. Add `"parent": "<comment id>"` to reply; a reply to a reply joins the same thread. Anyone who can see the request can comment. Up to 20,000 characters.
 
 **Response** `201`: `{"success": true, "comment": {…}}`.
+
+**Errors:** `400` for an empty or too long comment; `404` if `parent` isn't a comment of this request; `409` if `parent` was deleted.
+
+## `GET requests/{id}/comments/{comment}/`
+
+The whole thread the comment belongs to, as `{"success": true, "comment": {…}}`.
+
+## `PATCH requests/{id}/comments/{comment}/`
+
+`{"content": "…"}` replaces the text. Only the author can; the comment keeps its place and gets an `edited_at`.
+
+**Errors:** `403` if it isn't yours; `409` if it was deleted.
+
+## `DELETE requests/{id}/comments/{comment}/`
+
+The author can delete a comment, and so can a workflow Admin. The text is removed from every answer; replies stay under a "deleted" placeholder.
+
+**Errors:** `403` if you may not delete it.
+
+## `PUT` / `DELETE requests/{id}/comments/{comment}/reactions/`
+
+`{"emoji": "🚀"}`, one of the eight in `emoji` above. `PUT` adds your reaction, `DELETE` takes it back; repeating either changes nothing.
+
+**Response** `200`: `{"success": true, "reactions": [{"emoji": "🚀", "count": 1, "reacted": true, "users": ["Alice Kim"]}]}`.
+
+## `GET requests/{id}/comments/mentionable/`
+
+`?q=` searches the organization's people by name, username or email: up to 10, as `{"people": [{"id", "name", "email", "initials"}]}`. Use an `id` in a mention.
 
 ## `POST requests/{id}/cancel/`
 

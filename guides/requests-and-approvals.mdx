@@ -78,7 +78,9 @@ To manage approvers from code, see [Workflow access](/reference/api/workflow-acc
 | **Start run** | Designated approvers and the workflow's Editors and Admins, once the request is ready and not started. |
 | Update details | The submitter, while the request is **Open** or **Changes Requested**. |
 | **Cancel** | The submitter, while the request is **Open**, **Changes Requested** or **Approved** and not yet running. |
-| Comment | Anyone who can see the request. |
+| Comment, reply, react | Anyone who can see the request. |
+| Edit a comment | Its author. |
+| Delete a comment | Its author, or a workflow Admin. |
 
 Reject and Request Changes need a note explaining why. Approve takes an optional note.
 
@@ -102,7 +104,18 @@ The submitter can also update an **Open** request before anyone decides, with th
 
 ## Comments and activity
 
-The request page has an **Add Comment** box and an **Activity** feed. The feed lists everything that happened: submission, status changes, each approver's decision with their note, comments and revisions. Comments don't send email.
+Below the submitted values, the request page has a **Comments** section and, under it, the **Activity** list.
+
+**Comments** is the discussion. The newest thread is at the top; replies sit under the comment they answer, oldest first.
+
+- **Write**: the editor has bold, italic, underline, strikethrough, lists, quotes, links, inline code, code blocks and emoji. `Ctrl`/`Cmd` + `Enter` posts.
+- **Code**: a code block has a language picker (HCL / Terraform / OpenTofu, YAML, JSON, Python, JavaScript, TypeScript, Bash, SQL, PowerShell, plain text) and is highlighted. Pasting several lines of code makes a code block for you. Each block in a posted comment has a **Copy** button, and long lines scroll inside the block.
+- **Mention**: type `@` and a name to mention anyone in the organization. They get one email for that comment.
+- **Reply**: **Reply** on a comment or on a reply adds to that thread. Long threads show the latest replies with **Show earlier replies**.
+- **React**: add one of eight emoji to any comment or reply; hover a reaction to see who reacted, click it again to take yours back.
+- **Edit and delete**: from the **⋯** menu on your own comments. An edited comment is marked **Edited**. A deleted comment's text is gone for everyone; if it had replies, they stay under "This comment was deleted." Workflow Admins can delete anyone's comment, and nobody can edit someone else's.
+
+**Activity** is the record of what happened, newest first: submission, status changes, each approver's decision with their note, updates to the answers, and a line for each comment that links to it. It doesn't repeat what comments say.
 
 ## Skip approval
 
@@ -119,7 +132,7 @@ There's no way to skip approval from the form. Bentra records the bypass: the ru
 
 By default, approvers get an email when a request needs them, and the submitter when it's approved or rejected and when its run completes or fails. Open the workflow, then **Settings → Notifications** to turn each event on or off, choose who gets it, and add members, groups or email addresses. See [Notifications](/guides/notifications).
 
-Bentra doesn't email when changes are requested or when someone comments. Emails link to the request. A requestor who opens the link lands on the request in the portal.
+People in a comment thread get an email when someone replies, and a person who is @mentioned gets one too. Bentra doesn't email when changes are requested or for a comment that mentions nobody. Emails link to the request. A requestor who opens the link lands on the request in the portal.
 
 ## Related
 
