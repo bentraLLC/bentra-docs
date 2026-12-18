@@ -89,7 +89,7 @@ A module never stores credentials. Its **Authentication** tab lists the methods 
 | `oauth2_client_credentials` | `client_id`, `client_secret` (secret), and optionally `token_url` and `scope` |
 | a custom method's name | The fields the module declares |
 
-- A secret field must be exactly one `${{ vars.<NAME> }}` or `${{ inputs.<field> }}`: a secret [variable](/guides/variables-and-secrets), or a form field such as a password the requester fills in. Never write the value in `workflow.yml`.
+- A secret field must be exactly one `${{ vars.<NAME> }}` or `${{ inputs.<field> }}`: a secret [variable](/guides/variables-and-secrets), or a form field such as a password the requestor fills in. Never write the value in `workflow.yml`.
 - Other fields can be written out or use `inputs.` and `vars.` expressions. Step outputs can't be used in `auth`.
 - The runner masks the secret fields in the run's logs and outputs.
 - To rotate a credential, change the variable. Nothing needs republishing.

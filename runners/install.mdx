@@ -77,6 +77,7 @@ Your plan sets how many runners can be connected at once, across all your pools 
 
 - **Settings → Runner Pools** shows meters for active runners and runner pools.
 - A runner that starts when you're at the limit is refused jobs and keeps retrying. It gets a slot about 90 seconds after another runner stops.
+- Runners and [concurrent runs](/plans#concurrent-runs) are separate limits. A Docker runner starts one container per run and counts as one runner, however many it starts. A runner that executes one run at a time needs another runner, or autoscaling, to use more concurrent runs.
 - At the pool limit, you can't create another pool. Existing pools keep working if your plan changes.
 - On Team and Business, Bentra can add extra runners or pools to your account. See [Billing](/guides/billing#extra-runners-and-runner-pools).
 

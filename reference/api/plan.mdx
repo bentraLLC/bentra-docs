@@ -2,7 +2,7 @@
 title: "Plan and account"
 ---
 
-The organization's plan, what it includes, its limits and this month's usage, and the other organizations on the same account. See [Plans and limits](/plans) for what each plan includes.
+The organization's plan, what it includes, its limits and current usage, and the other organizations on the same account. See [Plans and limits](/plans) for what each plan includes.
 
 | Method | Path | Scope | MCP tool |
 |---|---|---|---|
@@ -26,19 +26,20 @@ Every member can read it. `license_key` is only included for callers with `org.m
   "suspends_at": null,
   "features": [
     {"key": "sso", "label": "Single sign-on", "enabled": false, "available_on": "enterprise"},
-    {"key": "portal", "label": "The employee request portal", "enabled": true, "available_on": "team"}
+    {"key": "portal", "label": "The request portal", "enabled": false, "available_on": "business"},
+    {"key": "portal_branding", "label": "Request portal branding", "enabled": false, "available_on": "business"}
   ],
-  "limits": {"max_orgs": 1, "max_users": 10, "max_workflows": null, "max_runners": 5,
-             "max_runner_pools": 1, "max_active_schedules": 20, "max_runs_per_month": 5000,
+  "limits": {"max_orgs": 1, "max_users": 10, "max_requesters": 0, "max_workflows": null, "max_runners": 5,
+             "max_runner_pools": 1, "max_active_schedules": 20, "max_api_tokens": null,
              "log_retention_days": 14, "audit_retention_days": 90, "api_requests_per_minute": 1200,
              "max_concurrent_runs": 5},
   "limits_base": {"max_runners": 3},
-  "usage": {"users": 6, "workflows": 12, "runs_this_month": 1200, "active_schedules": 4,
-            "runners": 3, "runner_pools": 1, "orgs": 1,
-            "period_resets_at": "2026-11-01T00:00:00+00:00"},
+  "usage": {"users": 6, "requesters": 0, "workflows": 12, "runs_this_month": 1200,
+            "concurrent_runs": 2, "active_schedules": 4, "runners": 3, "runner_pools": 1,
+            "api_tokens": 2, "orgs": 1},
   "meters": [
-    {"key": "max_runners", "label": "Runners", "used": 3, "limit": 5, "percent": 60,
-     "tone": "neutral", "unlimited": false, "monthly": false, "noun": "runners"}
+    {"key": "max_runners", "label": "Active runners", "used": 3, "limit": 5, "percent": 60,
+     "tone": "neutral", "unlimited": false, "included": true, "noun": "runners"}
   ],
   "subscription": {"status": "active", "interval": "month", "cancel_at_period_end": true,
                    "current_period_end": "2026-11-28T00:00:00+00:00", …},
@@ -48,9 +49,11 @@ Every member can read it. `license_key` is only included for callers with `org.m
 }
 ```
 
-- A `null` limit means unlimited.
+- A `null` limit means unlimited. `0` means the plan doesn't include it: `max_requesters` without the portal.
+- `users` are platform users (owners, admins and members); `requesters` are the portal-only members.
+- `concurrent_runs` is how many runs are executing now. `runs_this_month` is a statistic; no plan limits it.
 - `limits_base` lists only the limits your account has raised above the plan, with the plan's own value. Here the plan includes 3 runners and the account added 2.
-- `tone` is `neutral` under 80% of the limit, `warning` from 80%, and `danger` at the limit.
+- `tone` is `neutral` under 80% of the limit, `warning` from 80%, and `danger` at the limit. It stays `neutral` for concurrent runs, organizations and API tokens.
 - `ending` is `null` unless the plan is about to end. `reason` is `payment_failed` (the plan stays while payment is retried; `next_retry_at` says when), `cancel_scheduled` (ends at `ends_at`, the end of the paid period) or `license_expiring` (a contract ending within 30 days).
 - `active: false` means the plan has lapsed. `license_phase` is `active`, `grace` (full access for 7 days after `expires_at`), `restricted` (read-only until `suspends_at`) or `suspended`. See [When a plan ends](/plans#when-a-plan-ends).
 - `plan: null` means the organization has no account (only staff-created test orgs).
@@ -74,7 +77,7 @@ Organizations that share this organization's account. Needs `org.manage_settings
 
 | Status | `code` | When |
 |---|---|---|
-| `402` | `plan_required` | A feature isn't on the plan: the portal API, branding changes, `portal_enabled`, requester invitations, `jit_role: requester` (Team and above), notification recipients outside your organization and its verified domains (Business and above), and SSO (Enterprise). The body names `feature` and the `plan` that includes it. |
-| `409` | `plan_limit_reached` | Submissions and triggers once the month's runs are used, or restoring an archived workflow at the workflow limit. |
+| `402` | `plan_required` | A feature isn't on the plan: the portal API, branding changes, `portal_enabled`, requestor invitations, `jit_role: requester` (Business and above), notification recipients outside your organization and its verified domains (Business and above), and SSO (Enterprise). The body names `feature` and the `plan` that includes it. |
+| `409` | `plan_limit_reached` | Restoring an archived workflow at the workflow limit. |
 | `400` | | Creating a workflow at the workflow limit (`errors.name`), or saving a schedule over the schedule limit. |
-| `409` | | Inviting a member at the user limit. |
+| `409` | | Inviting a member, or promoting a requestor, at the platform user limit. |

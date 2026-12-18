@@ -26,7 +26,7 @@ Each row shows the run, its status, who or what triggered it, when it started an
 
 | Status | Meaning |
 |---|---|
-| **Queued** | Waiting for a runner in the pool to pick it up. |
+| **Queued** | Waiting for a runner in the pool, or for a free slot when the organization is at its [concurrent run limit](/plans#concurrent-runs). |
 | **Running** | A runner is executing it. |
 | **Needs approval** | The run stopped at an [approval step](/guides/approval-steps) and is waiting for someone to approve. No runner is in use. |
 | **Success** | Every step succeeded. |
@@ -34,7 +34,10 @@ Each row shows the run, its status, who or what triggered it, when it started an
 | **Timeout** | A step or the whole run took too long. |
 | **Cancelled** | Cancelled before a runner picked it up, while it waited for approval, or because nobody approved it within 14 days. |
 
-A run that stays **Queued** usually means no runner in the pool is connected. The run page says **Waiting for a runner** until one picks it up. Check the pool in **Settings → Runner Pools**.
+The run page says why a run is **Queued**:
+
+- **Waiting for a runner**: no runner in the pool has picked it up yet. If it stays that way, check the pool in **Settings → Runner Pools**.
+- **Waiting for a free slot**: your organization is running as many runs at once as its plan allows. The run starts by itself when another one finishes.
 
 ## The run page
 

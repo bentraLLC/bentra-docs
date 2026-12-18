@@ -7,8 +7,8 @@ description: "See your plan and usage, upgrade, manage your subscription and und
 
 ## What the page shows
 
-- **Usage**: meters for workflows, runs this month, users, active runners and runner pools. A meter shows **Near limit** from 80% and **Limit reached** at the limit. Run counts reset on the 1st of the month (UTC).
-- **Plan**: every limit of your plan and the features it includes. A locked feature shows the plan it's available on. A limit Bentra raised for your account shows the plan's own value next to it.
+- **Usage**: platform users, requestors, organizations, workflows, active runners, runner pools, concurrent runs, enabled schedules and personal API tokens. A meter shows **Near limit** from 80% and **Limit reached** at the limit. A limit your plan doesn't have shows **Unlimited**. Concurrent runs at the limit isn't a problem: new runs wait in the queue.
+- **Plan**: the price, how you're billed, the status, log retention and API limits, and the features it includes. A locked feature shows the plan it's available on. A limit Bentra raised for your account shows the plan's own value next to it.
 - **Subscription**: how you're billed and when the plan renews, with **Manage billing** once you have billing details.
 - **Account**: the license key (quote it when you contact Bentra) and the organizations that share the plan.
 - **Billing contacts**: extra email addresses that receive plan notices, one per line. Owners and admins of the account's organizations always receive them. Click **Save contacts**.
@@ -56,11 +56,11 @@ When you return, Billing shows the change. The **Subscription** section says how
 | You cancelled | Your plan until the end of the billing period. | **Cancels on** the date, and from 30 days before it a warning that the plan ends on that date. Resume in **Manage billing** to keep the plan. |
 | The subscription ended (cancelled or unpaid) | All your data. | The account is on Free. |
 
-On Free, nothing is deleted. Workflows, runs, members, runner pools and settings stay. Free limits only stop new things: for example, you can't create a workflow while you're over the workflow limit, and runners beyond the Free runner limit wait until a connected one stops. Upgrade again at any time.
+On Free, nothing is deleted. Workflows, runs, members, runner pools and settings stay. The [request portal](/guides/request-portal) closes, and its settings are kept for when you upgrade. Free limits only stop new things: for example, you can't create a workflow while you're over the workflow limit, and runners beyond the Free runner limit wait until a connected one stops. Upgrade again at any time.
 
 ## Raising a limit
 
-Any limit can be raised for your account on request, such as runs per month, runners or runner pools: email [sales@bentralabs.com](mailto:sales@bentralabs.com). A large increase may change the price. Billing then shows the plan's value and the extra next to the limit. See [Install a runner](/runners/install#plan-limits).
+Any limit can be raised for your account on request, such as concurrent runs, runners or runner pools: email [sales@bentralabs.com](mailto:sales@bentralabs.com). A large increase may change the price. Billing then shows the plan's value and the extra next to the limit. See [Install a runner](/runners/install#plan-limits).
 
 ## Business and Enterprise
 
