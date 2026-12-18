@@ -2,13 +2,13 @@
 title: "Set up SSO"
 ---
 
-A guide for the people who set up sign-in. On an account with the [account console](/account/overview), that's an account admin, and everything happens under **Authentication** in the console: see [Account sign-in](/account/authentication) for what differs. Otherwise it's an organization admin, in **Settings → Authentication**.
+A guide for account admins. Single sign-on is set up once for the whole account, under **Authentication** in the [account console](/account/overview), and every organization on the account uses it. Organizations have no sign-in settings of their own. See also [Account sign-in](/account/authentication).
 
 <Info>
 **Before you start**
 
-- Your organization is on the Enterprise plan. Otherwise the page shows a locked state.
-- You're an account admin, or an organization admin or owner on a plan without the account console.
+- Your account is on the Enterprise plan.
+- You're an account admin.
 - Someone who can add DNS records for your email domain is around, or it's you.
 - Someone with admin access to your identity provider is around, or it's you.
 </Info>
@@ -29,7 +29,7 @@ Add every domain your people use, for example `acme.com`, `acme.co.uk` and `acqu
 
 ## 2. Connect your identity provider
 
-1. Under **Add a connection**, find your provider and select **Set up**.
+1. Under **Add a connection**, find your provider and select **Set up**. (Once the account has a connection, the list only shows which one is connected: change it with **Manage**.)
     - **Custom connections**: SAML, OpenID Connect.
     - **Identity provider connections**: Microsoft Entra ID, Okta, Google Workspace, ADFS, PingFederate, OneLogin, JumpCloud.
     - **Show 21 more providers** lists everything else WorkOS supports: ADP, Auth0, CAS, ClassLink, Clever, Cloudflare, CyberArk, Duo, Keycloak, LastPass, Login.gov, miniOrange, NetIQ, Oracle, PingOne, Rippling, Salesforce, Shibboleth, Shibboleth Generic SAML, SimpleSAMLphp and VMware Workspace ONE.
@@ -55,15 +55,15 @@ One identity provider usually covers all of a company's domains: one Entra tenan
 
 An account has one connection. Connecting a second identity provider isn't supported; to move to a different one, select **Manage** on the existing connection.
 
-## 3. Member provisioning
+## 3. Automatic join
 
-Choose what happens when someone at a verified domain signs in through SSO for the first time without an invite:
+Under **Automatic join**, choose for each organization what happens when someone at a verified domain signs in through SSO for the first time without an invite:
 
-- **Don't add them (invite only)**: the default. Invite people from **Settings → Users**.
+- **Don't add them (invite or assign only)**: the default. Give people access by assigning them or a [group](/account/groups) to the organization, or by inviting them from the organization's **Settings → Users**.
 - **Add them as requestor**: they can use the request portal, nothing else.
 - **Add them as member**: they get a seat in the default workspace.
 
-Invitations keep working for anyone, including people on other domains. Existing members keep their role.
+Each organization is set on its own, and a person needs a free seat in it. Invitations keep working for anyone, including people on other domains. Existing members keep their role.
 
 ## 4. Directory Sync (optional)
 

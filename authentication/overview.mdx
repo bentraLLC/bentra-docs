@@ -7,7 +7,7 @@ Bentra separates two questions:
 - **Who are you?** That's authentication. WorkOS AuthKit answers it, with email and password, social login or your company's single sign-on (SSO).
 - **What can you access?** That's authorization. Bentra answers it from your membership in an organization: your role there, your workspaces and your workflow roles.
 
-Signing in through SSO never grants access on its own. A person needs a membership in the Bentra organization: from an invitation, from an assignment in the [account console](/account/overview), or from the organization's [member provisioning](/authentication/setup-sso#3-member-provisioning) setting.
+Signing in through SSO never grants access on its own. A person needs a membership in the Bentra organization: from an invitation, from an assignment in the [account console](/account/overview), or from [automatic join](/authentication/setup-sso#3-automatic-join) when it is switched on for that organization.
 
 ## The sign-in flow
 
@@ -88,6 +88,6 @@ Every join and every refusal is recorded as an authentication event.
 ## Who can set it up
 
 - **Plan.** SSO is an Enterprise feature: the organization's license needs the `sso` feature. Self-hosted installs have every feature. For now, Bentra activates Enterprise from its side.
-- **Permission.** On an account with the [account console](/account/overview), account admins manage SSO under **Authentication** there; each organization's **Settings → Authentication** shows it for reference, and that organization's admins still choose its own provisioning setting. On a plan with SSO and no console, org admins and owners manage it in **Settings → Authentication**.
+- **Permission.** Account admins manage SSO, the directory, domains and each organization's automatic join under **Authentication** in the [account console](/account/overview). Organizations have no sign-in settings of their own, so organization owners and admins can't change it.
 
-Next: [Set up SSO](/authentication/setup-sso) · [API](/reference/api/sso)
+Next: [Set up SSO](/authentication/setup-sso) · [Account API](/account/api)

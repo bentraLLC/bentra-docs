@@ -40,7 +40,8 @@ curl -H "Authorization: Bearer $BENTRA_ACCOUNT_TOKEN" \
 | `…/users/<id>/organizations/<org id>/workspaces/<slug>/` | PUT, DELETE | A user's role in a workspace |
 | `…/invitations/`, `…/invitations/<id>/` | GET, POST, DELETE | Invitations |
 | `…/groups/`, `…/groups/<id>/` | GET, POST, PATCH, DELETE | Groups |
-| `…/groups/<id>/members/`, `…/members/remove/` | GET, POST | Group members |
+| `…/groups/<id>/members/`, `…/members/remove/` | GET, POST | Group members: POST takes `users`, `groups` and `service_principals` |
+| `…/groups/<id>/candidates/?kind=` | GET | Who can be added: `user`, `group` or `service_principal` |
 | `…/groups/<id>/organizations/<org id>/[workspaces/<slug>/]` | PUT, DELETE | A group's assignments |
 | `…/organizations/` | GET, POST | Organizations; POST takes `name` and `owner` |
 | `…/service-principals/`, `…/service-principals/<id>/` | GET, POST, PATCH, DELETE | Service principals |

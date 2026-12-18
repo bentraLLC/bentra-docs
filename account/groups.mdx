@@ -10,7 +10,13 @@ Manage them under **Groups** in the [account console](/account/overview).
 ## Create a group and add people
 
 1. Select **Create group** and name it.
-2. On the group's page, select **Add members** and enter the emails of people already in the account.
+2. On the group's page, select **Add members**. A panel opens with three tabs: **Users**, **Groups** and **Service principals**. Search in each, tick everything you want, and select **Add**.
+
+A group can hold all three:
+
+- **Users** already in the account.
+- **Groups**: everyone in a group you add, including groups nested inside it, counts as a member of this one. A group can't contain itself or a group it is already inside of.
+- **[Service principals](/account/service-principals)**, which join organizations as members.
 
 A new group gives no access until you assign it.
 
@@ -46,6 +52,7 @@ They can't rename it, change its members or delete it. Those are done in the acc
 | You do this | What happens |
 |---|---|
 | Remove someone from a group | They leave every organization they were in only through that group |
+| Take a nested group out of a group | Its members lose what the outer group gave them, unless they have it another way |
 | Remove a group from an organization | Members who were there only through it leave; the group loses its workspaces there |
 | Delete a group | The same, in every organization it was assigned to |
 
@@ -53,4 +60,4 @@ Access a person has for another reason is never taken away: if they were added t
 
 ## Groups from your directory
 
-If you connect a directory under [Authentication](/account/authentication), its groups appear here, marked **Synced**. Their names and members follow your identity provider and can't be edited in Bentra. Assign them to organizations and workspaces like any other group.
+If you connect a directory under [Authentication](/account/authentication), its groups appear here, marked **Synced**. Their names and members follow your identity provider and can't be edited in Bentra, so nothing can be added to one. Assign them to organizations and workspaces like any other group, or add one to a group of your own.

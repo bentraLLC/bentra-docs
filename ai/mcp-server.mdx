@@ -56,7 +56,6 @@ claude mcp add bentra \
 | Audit log (Enterprise) | `list_audit_events` | |
 | Modules | `list_modules`, `get_module`, `list_module_versions`, `get_module_version`, `get_module_action`, `inspect_module_source`, `register_module`, `update_module`, `update_module_source`, `refresh_module`, `delete_module`, `validate_module`, `set_active_module_version`, `get_module_publication`, `list_module_publications`, `set_module_version_status` | [Modules](/reference/api/modules) |
 | Enterprise account (account admins) | `list_accounts`, `get_account`, and tools for the account's admins, users, invitations, groups, organizations, service principals, sign-in setup, previews and audit log | [Account API and MCP](/account/api) |
-| Single sign-on | `get_sso`, `update_sso`, `add_sso_domain`, `verify_sso_domain`, `remove_sso_domain`, `get_sso_setup_link` | [Single sign-on](/reference/api/sso) |
 | Your preferences | `get_preferences`, `update_preferences` (theme) | [Organization settings](/guides/organization-settings) |
 
 The server also gives the agent:
@@ -88,6 +87,6 @@ These take or mint secrets, so the agent can't do them. It points you to the rig
 - runner pools and runner tokens (**Settings → Runner Pools**)
 - personal API tokens (**Settings → API Access**)
 - account API tokens and service principal tokens (the [account console](/account/overview))
-- connecting an identity provider for SSO: the agent can manage allowed domains and provisioning and give you a setup link (`get_sso_setup_link`, or `get_account_setup_link` on an account with the console), but you complete setup in the WorkOS assistant
+- connecting an identity provider for SSO: an account admin's agent can manage allowed domains and automatic join and give you a setup link (`get_account_setup_link`), but you complete setup in the WorkOS assistant
 - credentials for module steps: you store them as secret variables in Bentra, and the agent refers to them in the step's `module.auth`
 - secret variable values: the agent can set them if you give them, but should ask you to enter them in Bentra instead

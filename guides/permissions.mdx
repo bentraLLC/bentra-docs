@@ -177,7 +177,7 @@ flowchart TB
 
 <Steps>
 <Step title="Roles">
-Make two people **Owners** and the Platform leads **Admins**. Everyone in the engineering teams is a **Member**. Everyone else is a **Requestor**. With SSO, set [member provisioning](/authentication/setup-sso#3-member-provisioning) to **Add them as requestor**, so new employees can use the portal the first time they sign in, and invite engineers as members.
+Make two people **Owners** and the Platform leads **Admins**. Everyone in the engineering teams is a **Member**. Everyone else is a **Requestor**. With SSO, an account admin sets [automatic join](/authentication/setup-sso#3-automatic-join) for the organization to **Add them as requestor**, so new employees can use the portal the first time they sign in, and invite engineers as members.
 </Step>
 <Step title="Groups">
 Create one group per team: `platform-team`, `data-team`, `app-team`. Add approval groups that cut across teams: `prod-approvers` (senior engineers from each team) and `staging-approvers`. Make each team lead an owner of their team's group so they manage membership themselves. If you use directory sync, mirror these groups from your IdP instead.

@@ -177,8 +177,7 @@
               "reference/api/modules",
               "reference/api/requests",
               "reference/api/runs",
-              "reference/api/datasets",
-              "reference/api/sso"
+              "reference/api/datasets"
             ]
           }
         ]
