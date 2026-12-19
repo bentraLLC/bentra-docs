@@ -45,6 +45,15 @@ To give your directory's people access, assign the synced groups to organization
 
 Only addresses at your verified domains are added. Someone you suspended or removed from the account stays that way, whatever the directory says.
 
-## If the account has no organizations left
+## When the sign-in setup is removed
 
-The account and its sign-in setup are kept when its last organization is deleted. If no organization is created within 30 days, Bentra removes the unused connection and directory.
+<Warning>
+Bentra permanently removes the account's single sign-on connection, directory and verified domains when either of these happens:
+
+- the account's last organization is deleted
+- the account leaves the Enterprise plan
+
+This cannot be undone. To use single sign-on again, set it up from the start: verify the domains, connect the identity provider and connect the directory.
+</Warning>
+
+Nobody loses access. People keep their account and their organizations and sign in with their other sign-in methods. Groups that came from the directory stay, with the same members and assignments, as ordinary groups an account admin can change.
