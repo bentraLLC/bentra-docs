@@ -67,6 +67,7 @@ A concurrent run is a run a runner is executing right now. The limit covers the 
 - **Failed payment**: the plan stays while the payment is retried, and Billing shows a warning.
 - **Unpaid or ended subscription**: the organization moves to Free and keeps all its data. Free limits then apply to anything new. If the old plan had the request portal, the portal closes and its settings are kept for when you upgrade.
 - **Contract with an end date** (Enterprise): Billing warns 30 days ahead. For 7 days after the end date everything keeps working. Then the organization is read-only until day 30, after which only owners and admins can sign in, to **Settings → Billing**, and API, MCP and runner tokens stop working. Data is kept.
+- **Single sign-on after an Enterprise plan ends**: 7 days after the plan stops including single sign-on, the account's connection, directory and verified domains are permanently removed. Renewing within those 7 days keeps them. Nobody loses access. See [When the sign-in setup is removed](/account/authentication#when-the-sign-in-setup-is-removed).
 
 ## Organizations and their IDs
 
