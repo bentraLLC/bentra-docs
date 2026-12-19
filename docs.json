@@ -30,7 +30,16 @@
   },
   "favicon": "/favicon.svg",
   "contextual": {
-    "options": ["copy", "view", "chatgpt", "claude", "perplexity", "mcp", "cursor", "vscode"]
+    "options": [
+      "copy",
+      "view",
+      "chatgpt",
+      "claude",
+      "perplexity",
+      "mcp",
+      "cursor",
+      "vscode"
+    ]
   },
   "styling": {
     "codeblocks": {
@@ -107,6 +116,17 @@
             ]
           },
           {
+            "group": "Enterprise account",
+            "pages": [
+              "account/overview",
+              "account/users",
+              "account/groups",
+              "account/service-principals",
+              "account/authentication",
+              "account/api"
+            ]
+          },
+          {
             "group": "Account",
             "pages": [
               "plans",
@@ -157,8 +177,7 @@
               "reference/api/modules",
               "reference/api/requests",
               "reference/api/runs",
-              "reference/api/datasets",
-              "reference/api/sso"
+              "reference/api/datasets"
             ]
           }
         ]

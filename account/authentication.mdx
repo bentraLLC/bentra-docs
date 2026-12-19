@@ -1,0 +1,63 @@
+---
+title: "Account sign-in (SSO and directory)"
+description: "One identity provider for every organization on the account."
+---
+
+On an Enterprise account, single sign-on belongs to the **account**. You set it up once, under **Authentication** in the [account console](/account/overview), and every organization on the account uses it. A new organization needs no setup.
+
+<Warning>
+**One connection and one directory per account.** An account has exactly one single sign-on connection and one directory (SCIM). Connecting several identity providers to one account isn't supported.
+</Warning>
+
+The steps are the ones in [Set up SSO](/authentication/setup-sso): verify your email domains, connect your identity provider in the WorkOS assistant, and optionally connect your directory. This page covers what is different for an account.
+
+## Who can change it
+
+Account admins, in the account console. Organizations have no sign-in settings: an organization's owners and admins can't change the connection, the domains or automatic join.
+
+## Signing in doesn't grant access
+
+Single sign-on proves who someone is. When they sign in they become a user of the account, and nothing else. They can use an organization only when:
+
+- an account admin assigned them to it, directly or through a [group](/account/groups); or
+- that organization has **automatic join** switched on.
+
+### Automatic join
+
+Each organization decides for itself whether someone at one of the account's verified domains who signs in through single sign-on joins it without an invite, and as what: **Member** or **Requestor**. It's off by default.
+
+Set it per organization under **Automatic join** on the Authentication page.
+
+The person needs a free seat in that organization. If one organization is full, they still join the others. Someone you suspended or removed from the account isn't joined to anything by signing in.
+
+## Directory sync (SCIM)
+
+Connecting your directory lets your identity provider manage who is in the account and which groups they're in.
+
+| In your directory | In Bentra |
+|---|---|
+| A person is added | They become a user of the account. They join no organization from this alone. |
+| A person is deactivated or deleted | They leave the directory's groups, so the access those groups gave ends. Access given to them by hand stays, and an organization's owner or admin is never removed. |
+| A group is added, renamed or deleted | An [account group](/account/groups#groups-from-your-directory) follows it. It's read-only in Bentra. |
+| A person is added to or removed from a group | The account group's members follow. |
+
+To give your directory's people access, assign the synced groups to organizations and workspaces, like any other account group.
+
+Only addresses at your verified domains are added. Someone you suspended or removed from the account stays that way, whatever the directory says.
+
+## When the sign-in setup is removed
+
+<Warning>
+Bentra permanently removes the account's single sign-on connection, directory and verified domains in two cases:
+
+| What happened | When the setup is removed |
+|---|---|
+| The account's last organization is deleted | Within minutes |
+| The account's plan no longer includes single sign-on: a downgrade, or an Enterprise contract that ended and whose 7 days of full access have passed | 7 days later |
+
+This cannot be undone. To use single sign-on again, set it up from the start: verify the domains, connect the identity provider and connect the directory.
+</Warning>
+
+If the plan comes back within those 7 days, nothing is removed and the setup keeps working as before. Losing the plan again later starts a new 7 days. See [When a plan ends](/plans#when-a-plan-ends).
+
+Nobody loses access. People keep their account and their organizations and sign in with their other sign-in methods. Groups that came from the directory stay, with the same members and assignments, as ordinary groups an account admin can change.

@@ -10,8 +10,7 @@ For developers working on sign-in and SSO in the `bento` repo.
 | `sso/services.py` | WorkOS calls and SSO logic: `provision_authkit_user`, `ensure_org_sso`, domains (`list_domains`, `add_domain`, `verify_domain`, `remove_domain`, `verified_domains`), `admin_portal_link`, `provider_status`, `jit_join`, `set_jit_role`, `audit_sso_change`. Failures meant for the user raise `SSOError`. |
 | `sso/catalogue.py` | The connection catalogue: every identity provider WorkOS supports, plus custom SAML and OIDC. Each entry has a label, the WorkOS connection types its row matches, a "what you'll need" list, and WorkOS icon and docs links. `featured=True` entries (7) show by default; the rest sit behind **Show more**, which opens on its own when one of them is connected. |
 | `sso/models.py` | `OrgSSO`, `WorkOSIdentity`, `AuthenticationEvent`. |
-| `settings/views.py` | The Settings → Authentication page and its POST endpoints, under `/orgs/<org>/settings/authentication/`. |
-| `api/sso.py` | Token API: `/orgs/<org>/api/v1/sso/…`. See the [API reference](../../reference/api/sso.mdx). |
+| `accounts_admin/views.py`, `accounts_admin/api.py` | The account console's Authentication page (`/account/<id>/authentication/`) and the account API (`/api/v1/accounts/<id>/identity/…`). Organizations have no sign-in page or API. Current design: `docs/ACCOUNT_CONSOLE.md` in the bento repo; the per-organization model described below is superseded. |
 | `organizations/tenancy.py` | `resolve_license_for_workos_org`: the WorkOS org a person signed into → its Bentra org's license. |
 
 ## Models

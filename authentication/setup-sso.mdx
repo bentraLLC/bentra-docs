@@ -2,13 +2,13 @@
 title: "Set up SSO"
 ---
 
-A guide for organization admins. Everything happens in **Settings → Authentication**.
+A guide for account admins. Single sign-on is set up once for the whole account, under **Authentication** in the [account console](/account/overview), and every organization on the account uses it. Organizations have no sign-in settings of their own. See also [Account sign-in](/account/authentication).
 
 <Info>
 **Before you start**
 
-- Your organization is on the Enterprise plan. Otherwise the page shows a locked state.
-- You're an organization admin or owner.
+- Your account is on the Enterprise plan.
+- You're an account admin.
 - Someone who can add DNS records for your email domain is around, or it's you.
 - Someone with admin access to your identity provider is around, or it's you.
 </Info>
@@ -25,11 +25,11 @@ A guide for organization admins. Everything happens in **Settings → Authentica
 3. Add the record at your DNS provider.
 4. Back in Bentra, select **Verify**. DNS changes can take minutes, sometimes hours. If it isn't verified yet, try again later.
 
-Add every domain your people use, for example `acme.com`, `acme.co.uk` and `acquiredco.com`. All of them lead into the same Bentra organization.
+Add every domain your people use, for example `acme.com`, `acme.co.uk` and `acquiredco.com`. All of them lead to the same identity provider.
 
 ## 2. Connect your identity provider
 
-1. Under **Add a connection**, find your provider and select **Set up**.
+1. Under **Add a connection**, find your provider and select **Set up**. (Once the account has a connection, the list only shows which one is connected: change it with **Manage**.)
     - **Custom connections**: SAML, OpenID Connect.
     - **Identity provider connections**: Microsoft Entra ID, Okta, Google Workspace, ADFS, PingFederate, OneLogin, JumpCloud.
     - **Show 21 more providers** lists everything else WorkOS supports: ADP, Auth0, CAS, ClassLink, Clever, Cloudflare, CyberArk, Duo, Keycloak, LastPass, Login.gov, miniOrange, NetIQ, Oracle, PingOne, Rippling, Salesforce, Shibboleth, Shibboleth Generic SAML, SimpleSAMLphp and VMware Workspace ONE.
@@ -49,28 +49,31 @@ To change a connection later, select **Manage** on it.
 Each **Continue setup** or **Manage** creates a fresh link that works once and expires after about five minutes. If one expires, start again from Bentra.
 </Note>
 
-### More than one domain, or more than one IdP
+### More than one domain
 
-- **Several domains, one IdP.** This is the usual case: one Entra tenant or Okta org covers all of a company's domains. Verify each domain, then connect the IdP once.
-- **Several IdPs.** For example, Acme on Entra ID and an acquired company on Okta. Add a connection for each, then run a test sign-in with an address from each domain to check that people reach the right IdP.
+One identity provider usually covers all of a company's domains: one Entra tenant or Okta org. Verify each domain, then connect the identity provider once.
 
-## 3. Member provisioning
+An account has one connection. Connecting a second identity provider isn't supported; to move to a different one, select **Manage** on the existing connection.
 
-Choose what happens when someone at a verified domain signs in through SSO for the first time without an invite:
+## 3. Automatic join
 
-- **Don't add them (invite only)**: the default. Invite people from **Settings → Users**.
+Under **Automatic join**, choose for each organization what happens when someone at a verified domain signs in through SSO for the first time without an invite:
+
+- **Don't add them (invite or assign only)**: the default. Give people access by assigning them or a [group](/account/groups) to the organization, or by inviting them from the organization's **Settings → Users**.
 - **Add them as requestor**: they can use the request portal, nothing else.
 - **Add them as member**: they get a seat in the default workspace.
 
-Invitations keep working for anyone, including people on other domains. Existing members keep their role.
+Each organization is set on its own, and a person needs a free seat in it. Invitations keep working for anyone, including people on other domains. Existing members keep their role.
 
 ## 4. Directory Sync (optional)
 
-**Directory Sync (SCIM)** opens the WorkOS assistant to connect your directory. Bentra shows the directory's status. Once it's connected, your identity provider manages people and groups:
+**Directory Sync (SCIM)** opens the WorkOS assistant to connect your directory. Bentra shows the directory's status. An account has one directory. Once it's connected, your identity provider manages who is in the account and which groups they're in:
 
-- **New people** in the directory join the organization with the role chosen under [member provisioning](#3-member-provisioning), or as **Member** when provisioning is set to **Don't add them (invite only)**: the directory is your explicit list. Only addresses at your verified domains are added, and your plan's user and portal limits still apply.
-- **Deactivated or deleted people** are removed from the organization, which also revokes their API tokens. Only people the directory added are removed; people you invited stay. Owners and admins are never removed by the directory.
-- **Directory groups** become Bentra groups whose name and members follow the directory. They're read-only in Bentra, but you can use them for workspace access, workflow roles, approvers and notifications. See [Groups from your identity provider](/guides/members-and-groups#groups-from-your-identity-provider).
+- **New people** in the directory become users of the account. They don't join an organization from this alone. Only addresses at your verified domains are added.
+- **Directory groups** become [account groups](/account/groups#groups-from-your-directory) whose name and members follow the directory. They're read-only in Bentra. Assign them to organizations and workspaces to give their members access.
+- **Deactivated or deleted people** leave the directory's groups, so the access those groups gave ends. Access given by hand stays, and owners and admins are never removed by the directory.
+
+See [Account sign-in](/account/authentication#directory-sync-scim) for the details.
 
 ## Troubleshooting
 
@@ -81,4 +84,4 @@ Invitations keep working for anyone, including people on other domains. Existing
 | The connection is **Inactive** or **Draft** | Setup isn't finished, or no domain is verified. | **Manage** it and complete the steps; verify a domain. |
 | The assistant link shows "expired" | Links are single-use and short-lived. | Start again from Bentra. |
 | "Bentra couldn't reach WorkOS" | WorkOS was unreachable when the page loaded. | Reload. Sign-ins aren't affected by this banner. |
-| Someone signed in but has no access | Provisioning is off, their domain isn't verified, or they didn't sign in through SSO. | Invite them, or check the setting and domains. Refusals appear in the authentication events. |
+| Someone signed in but has no access | They aren't assigned to an organization, provisioning is off there, their domain isn't verified, or they didn't sign in through SSO. | Assign them in the account console or invite them, or check the setting and domains. Refusals appear in the authentication events. |

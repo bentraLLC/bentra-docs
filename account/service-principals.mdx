@@ -1,0 +1,48 @@
+---
+title: "Service principals"
+description: "Identities for pipelines and scripts, with their own roles and tokens."
+---
+
+A service principal is an identity for automation. Give a pipeline or script its own instead of using a person's token: its access doesn't depend on anyone staying at the company, and the audit log shows what the automation did.
+
+Manage them under **Service principals** in the [account console](/account/overview).
+
+## What a service principal can and can't do
+
+| It can | It can't |
+|---|---|
+| Be a **Member** or **Admin** of an organization | Sign in to Bentra |
+| Hold workspace and workflow roles | Be an organization's Owner or a Requestor |
+| Be a member of an account group | Administer the account |
+| Call the API with its own token | Approve a request, or be notified |
+
+It doesn't use a platform-user or requestor seat, and its tokens don't count toward a plan's API token limit.
+
+One exception to approvals: a service principal with permission to manage runs on a workflow can approve the plan and destroy steps of an infrastructure stack run, so a pipeline can apply end to end.
+
+## Set one up
+
+1. Select **Create service principal** and name it.
+2. On its page, select **Add to organization** and choose **Member** or **Admin**. Add it to workspaces if it needs them.
+3. Select **Issue token** for that organization. Copy the token now: it's shown once.
+
+To put it in an [account group](/account/groups), open the group, select **Add members** and pick it on the **Service principals** tab.
+
+## Tokens
+
+A service principal has one token per organization. A token works only in that organization, with the roles the service principal has there.
+
+- **Rotate token** issues a new one and stops the old one at the same moment.
+- **Revoke** stops a token.
+- Tokens expire after 90 days unless you choose otherwise through the [API](/account/api) (1 to 365 days). The page shows when each was last used.
+
+An organization's own owners and admins can also issue, rotate and revoke the token of a service principal assigned to their organization, through the organization API.
+
+## If the account leaves Enterprise
+
+Service principals are part of the account console. If the account's plan no longer includes it, every service principal token stops working straight away and no new ones can be issued. Nothing is deleted: the same tokens work again if the plan returns.
+
+## Disable or delete
+
+- **Disable** stops every token it has, at once. **Enable** makes them work again.
+- **Delete** removes it from every organization and revokes its tokens. It can't be undone. The audit log still shows what it did.

@@ -1,0 +1,63 @@
+---
+title: "Account groups"
+description: "Give groups of people access to organizations and workspaces from one place."
+---
+
+An account group is a group of account users that you assign to organizations and workspaces. Assign the group once and everyone in it has that access; add someone to the group and they get it too.
+
+Manage them under **Groups** in the [account console](/account/overview).
+
+## Create a group and add people
+
+1. Select **Create group** and name it.
+2. On the group's page, select **Add members**. A panel opens with three tabs: **Users**, **Groups** and **Service principals**. Search in each, tick everything you want, and select **Add**.
+
+A group can hold all three:
+
+- **Users** already in the account.
+- **Groups**: everyone in a group you add, including groups nested inside it, counts as a member of this one. A group can't contain itself or a group it is already inside of.
+- **[Service principals](/account/service-principals)**, which join organizations as members.
+
+A new group gives no access until you assign it.
+
+## Assign a group to an organization
+
+On the group's page, select **Assign to organization**, choose the organization and choose what its members become there:
+
+- **Member**: a platform user of the organization.
+- **Requestor**: the request portal only.
+
+A group can't make anyone an Owner or an Admin. Those roles are given to a person, on their [user page](/account/users#give-someone-access).
+
+### Seats
+
+Every member who isn't in the organization yet needs a seat in its plan. If there aren't enough seats for all of them, nothing is assigned, and Bentra tells you how many more are needed.
+
+People you add to the group later join its organizations too. If an organization is full when that happens, they stay in the group and the account, are left out of that organization, and Bentra tries again later. The account's audit log records it.
+
+Large groups are added to an organization in the background. It can take a few moments for everyone to appear.
+
+## Assign a group to workspaces
+
+Once a group is assigned to an organization, add it to workspaces there as **Member** or **Owner** from the group's page.
+
+## What the organization sees
+
+In each organization it's assigned to, the group appears in **Settings → Groups**, marked **Managed by your account**. The organization's admins can use it like any other group: for workspace access, workflow roles, approvers and notifications, and inside their own groups.
+
+They can't rename it, change its members or delete it. Those are done in the account console.
+
+## Removing access
+
+| You do this | What happens |
+|---|---|
+| Remove someone from a group | They leave every organization they were in only through that group |
+| Take a nested group out of a group | Its members lose what the outer group gave them, unless they have it another way |
+| Remove a group from an organization | Members who were there only through it leave; the group loses its workspaces there |
+| Delete a group | The same, in every organization it was assigned to |
+
+Access a person has for another reason is never taken away: if they were added to the organization directly, or another group still puts them there, they stay. An organization's owners and admins are never removed by a group change.
+
+## Groups from your directory
+
+If you connect a directory under [Authentication](/account/authentication), its groups appear here, marked **Synced**. Their names and members follow your identity provider and can't be edited in Bentra, so nothing can be added to one. Assign them to organizations and workspaces like any other group, or add one to a group of your own.

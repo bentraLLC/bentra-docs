@@ -25,6 +25,8 @@ Change as many events as you like, then select **Save Changes**. Nothing is save
 | **Request Approved** | A request is fully approved | Yes | Requestor |
 | **Request Rejected** | A request is rejected | Yes | Requestor |
 | **Request Cancelled** | A request is cancelled before it runs | No | Approvers and requestor |
+| **Comment Reply** | Someone replies in a comment thread | Yes | The thread's author and the people who replied before |
+| **Comment Mention** | Someone is @mentioned in a comment | Yes | The person mentioned, once per comment |
 | **Run Started** | A runner starts a run | No | Requestor |
 | **Run Completed** | A run succeeds | Yes | Requestor |
 | **Run Failed** | A run fails or times out | Yes | Requestor |
@@ -33,7 +35,9 @@ Change as many events as you like, then select **Save Changes**. Nothing is save
 
 Job workflows only have the execution events. **Run Started** isn't sent again when a run resumes after an approval step. Whoever cancels a request or a run doesn't get the **Cancelled** email about it.
 
-Bentra doesn't email when changes are requested on a request or when someone comments.
+The two comment events go only to the people in the comment: they have no recipient choices, only on and off. Whoever wrote the comment isn't emailed about it. A mention email names the author and the request without the comment's text, because anyone in the organization can be mentioned, including people who can't open the request.
+
+Bentra doesn't email when changes are requested on a request, for a new comment that mentions nobody, or for reactions, edits and deletions.
 
 ## People from the request or run
 
