@@ -7,27 +7,48 @@ Every organization belongs to an **account**. The account has a **plan**, which 
 
 | | Free | Team | Business | Enterprise |
 |---|---|---|---|---|
-| Organizations per account | 1 | 1 | 3 | Unlimited |
-| Price | $0 | $499 a month | $1,499 a month | Custom |
-| Platform users | 3 | 10 | 100 | Custom |
-| Requestors | N/A | N/A | Unlimited | Unlimited |
-| Workflows | 5 | Unlimited | Unlimited | Unlimited |
-| Runners | 1 | 3 | 10 | Unlimited |
+| Organizations per account | 1 | 1 | 3 | Custom |
+| Price | $0 | $499 a month, or $5,489 a year | Starts at $1,499 a month | Custom |
+| Platform users | 3 | 10 | From 50 | Custom |
+| Requestors | N/A | N/A | From 250 | Unlimited |
+| Workflows | 5 | 50 | From 100 | Unlimited |
+| Runners | 1 | 3 | From 10 | Custom |
 | Runner pools | 1 | 1 | 2 | Unlimited |
 | Enabled schedules | 2 | 20 | 50 | Unlimited |
 | Personal API tokens | 1 | Unlimited | Unlimited | Unlimited |
-| Concurrent runs | 1 | 5 | 20 | Custom |
+| Concurrent runs | 1 | 3 | From 10 | Custom |
 | Monthly runs | Unlimited | Unlimited | Unlimited | Unlimited |
 | Run log retention (days) | 3 | 14 | 30 | 30 |
 | Audit log retention (days) | 90 | 90 | 90 | 365 |
-| API requests per minute | 300 | 1,200 | 3,000 | Unlimited |
+| API requests per hour, per token | 1,000 | 5,000 | 5,000 | 10,000 |
+| API burst per minute, per token | 60 | 200 | 200 | 500 |
+| API requests per hour, per organization | 1,000 | 15,000 | 30,000 | 60,000 |
 | [Request portal](/guides/request-portal) | | | Included | Included |
 | [Request portal branding](/guides/request-portal) | | | Included | Included |
 | [Notifications](/guides/notifications) to any email address | | | Included | Included |
 | SSO/SAML, SCIM, advanced audit | | | | Included |
 | [Account console](/account/overview): account admins, account groups, service principals | | | | Included |
 
-Any limit can be raised on request: email [sales@bentralabs.com](mailto:sales@bentralabs.com). A large increase may change the price. Upgrade, change or cancel a plan in **Settings → Billing**. See [Billing](/guides/billing).
+Paying for Team by the year gives one month free. Any limit can be raised on request: email [sales@bentralabs.com](mailto:sales@bentralabs.com). A large increase may change the price. Upgrade, change or cancel a plan in **Settings → Billing**. See [Billing](/guides/billing).
+
+## Business pricing
+
+Business starts at $1,499 a month. That price includes:
+
+| | Included |
+|---|---|
+| Platform users | 50 |
+| Requestors | 250 |
+| Workflows | 100 |
+| Runners | 10 |
+| Concurrent runs | 10 |
+
+- **The price rises with the limits you choose** for platform users, requestors, workflows and runners.
+- **Each extra runner also adds one concurrent run.** On Business, concurrent runs always equal the number of runners.
+- **Sold by quote.** Email [sales@bentralabs.com](mailto:sales@bentralabs.com), or click **Request a quote** in **Settings → Billing**. Annual billing gives one month free.
+- **Limits are set for you.** After you accept the quote, the limits in **Settings → Billing** are set automatically from the subscription, and Billing shows the quoted price.
+
+See [Business and Enterprise](/guides/billing#business-and-enterprise).
 
 ## Platform users and requestors
 
@@ -35,7 +56,7 @@ Any limit can be raised on request: email [sales@bentralabs.com](mailto:sales@be
 |---|---|---|
 | Who | Owners, admins and members: the people who build, run and manage workflows | Everyone else who needs to ask for something |
 | Where they work | The Bentra app, and the portal where the plan includes it | Only the [request portal](/guides/request-portal) |
-| Plans | Every plan, up to its limit | Business and Enterprise, unlimited |
+| Plans | Every plan, up to its limit | Business: from 250, more by quote. Enterprise: unlimited |
 
 A requestor doesn't use up a platform user. Promoting one to member, admin or owner needs a free platform user on the plan. The same person can be a requestor in one organization and a member in another.
 
@@ -46,18 +67,18 @@ A concurrent run is a run a runner is executing right now. The limit covers the 
 - **At the limit, new runs wait.** They are accepted, stay **Queued** and start, oldest first, as others finish. Nothing is refused or lost.
 - **What uses a slot**: only a run that is **Running**. A queued run, and a run stopped at an [approval step](/guides/approval-steps), don't.
 - **When a slot frees up**: when the run succeeds, fails, times out or stops for approval. If a runner disappears mid-run, Bentra ends the run and frees its slot.
-- **Runners are a separate limit.** A Docker runner starts one container per run and counts as one runner, however many it starts.
+- **Runners are a separate limit.** A Docker runner starts one container per run and counts as one runner, however many it starts. On Business the two limits are the same number: each runner in your quote adds one concurrent run.
 
 ## How limits behave
 
 - **Limits only stop new things.** Nothing you already have is disabled or deleted when you're over a limit.
-- **Limits apply to each organization.** On a Business account with three organizations, each has its own 100 platform users, 10 runners and 20 concurrent runs.
+- **Limits apply to each organization.** On a Business account with three organizations, each has its own limits: at the starting price, 50 platform users, 10 runners and 10 concurrent runs.
 - **Platform users** include everyone except requestors. At the limit you can't invite or promote anyone until you free a place or upgrade.
-- **Workflows**: archived workflows don't count. Restoring one counts again.
+- **Workflows**: archived workflows don't count. Restoring one counts again. Team allows 50, and Business starts at 100.
 - **Runners** count the runners connected across all pools. A runner over the limit is refused until another one stops. See [Install a runner](/runners/install).
 - **Personal API tokens** count the active tokens of everyone in the organization together. Expired and deleted tokens don't count, and neither do AI agents connected through the [MCP server](/ai/mcp-server).
 - **Audit log retention**: Bentra records audit events on every plan and keeps them this long. Viewing them (**Settings → Audit log**) is on Enterprise.
-- **API requests per minute** count the organization's API token and MCP calls together; using the app doesn't spend them. Over the limit, calls get `429` until the minute passes.
+- **API rate limits** apply to API token and MCP calls; using the app in a browser doesn't spend them. Each token has an hourly limit and a burst cap per minute, and the organization has an hourly limit for all its tokens together. Over a limit, calls get `429` with a `Retry-After` header. See [Rate limits](/reference/api/rate-limits).
 - **Notifications**: every plan can email members, groups and addresses at your verified SSO domains. Other addresses need Business or Enterprise. See [Notifications](/guides/notifications#who-you-can-add).
 - **Usage**: **Settings → Billing** shows the plan, the limits and current usage to owners and admins. The Workflows list shows a banner from 80% of its limit, and the Runs list says when runs are waiting for a free slot.
 
@@ -74,5 +95,5 @@ A concurrent run is a run a runner is executing right now. The limit covers the 
 - Anyone can sign up and create an organization. It starts on **Free** on its own account.
 - **Free and Team allow one organization per person.** What counts is the organization you created, not the Owner role: if someone makes you an owner of their organization, you can still create your own, and an organization you created still counts after you hand ownership to someone else. To start over, delete the organization you created (**Settings → Organization**), which also removes its account. Its slot is free straight away, so you can create a new one. An organization with an active subscription can't be deleted until the subscription is set to cancel. See [Organization settings](/guides/organization-settings).
 - **Requestors** (portal-only members) can't create organizations.
-- **Business accounts** add organizations from **Settings → Billing → New organization** (owners and admins), or with `POST account/organizations/`: up to 3. **Enterprise accounts** add any number from the [account console](/account/overview#organizations) (account admins), naming each one's owner. New organizations join the same account and plan.
+- **Business accounts** add organizations from **Settings → Billing → New organization** (owners and admins), or with `POST account/organizations/`: up to 3. **Enterprise accounts** add them from the [account console](/account/overview#organizations) (account admins), naming each one's owner, up to the number in the contract. New organizations join the same account and plan.
 - **Names don't have to be unique.** An organization's URL ID (`/orgs/<id>/`, the API's `slug`) is 12 random characters generated at creation. It never comes from the name and never changes. **Settings → Organization** shows it as *URL ID*.

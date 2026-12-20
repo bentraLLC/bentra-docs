@@ -89,8 +89,8 @@ The run, why it failed, and each attempt (latest first) with its steps.
 While the run is `queued`, `queue` says why it's waiting (otherwise it's `null`):
 
 ```json
-"queue": {"reason": "concurrency_limit", "running": 5, "limit": 5,
-          "message": "Your organization is running 5 of 5 concurrent runs. This run starts when one finishes."}
+"queue": {"reason": "concurrency_limit", "running": 3, "limit": 3,
+          "message": "Your organization is running 3 of 3 concurrent runs. This run starts when one finishes."}
 ```
 
 `reason` is `concurrency_limit` (see [Concurrent runs](/plans#concurrent-runs)) or `waiting_for_runner`, which has no `running` or `limit`.

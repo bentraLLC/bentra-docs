@@ -167,6 +167,7 @@
             "group": "API",
             "pages": [
               "reference/api/overview",
+              "reference/api/rate-limits",
               "reference/api/organization",
               "reference/api/plan",
               "reference/api/administration",
