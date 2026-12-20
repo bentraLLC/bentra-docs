@@ -41,7 +41,7 @@ The base is $1,499 a month. It includes 50 platform users, 250 requestors, 100 w
 | Runner | +1 runner and +1 concurrent run | $75 | `bentra_addon_runner` |
 
 - **Monthly price** = $1,499 + the packs.
-- **Annual price** = 11 x the monthly price (one month free).
+- **Annual price** = 11 x the $1,499 base (one month free) + 12 x the packs (packs have no annual discount).
 - **Concurrent runs** always equal the runner count on Business.
 - **Above about $4,000 a month**, offer Enterprise instead.
 
@@ -56,7 +56,7 @@ Example: 100 platform users, 500 requestors, 200 workflows and 20 runners.
 | Runners (+10) | 10 | $750 |
 | **Total** | | **$3,899** |
 
-Billed annually, that is $42,889 a year.
+Billed annually, that is $45,289 a year (11 x $1,499 + 12 x $2,400).
 
 ### The quote command
 
