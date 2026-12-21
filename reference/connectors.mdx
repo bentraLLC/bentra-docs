@@ -29,7 +29,7 @@ Bentra uses a connector to read:
 - list repositories and branches/tags when you create a workflow
 - read the repository when a workflow syncs, and find `workflow.yml`, `form.yml` and the README in the workflow's [working directory](#repository-layout). Each sync stores a snapshot of the repository, and runners download that snapshot from Bentra: they never clone from GitHub and never get the connector's credentials to do so
 
-Bentra writes to your repositories only for the features you turn on under the connector's **Write access** ([below](#optional-write-access)).
+Bentra writes to your repositories only for the [features](#features) the connector's GitHub permissions allow.
 
 ## Repository layout
 
@@ -72,28 +72,85 @@ Required:
 | Metadata | Read | Required by GitHub for every app |
 | Contents | Read | List branches and tags, read `workflow.yml`, `form.yml` and the README, download the commit a sync snapshots |
 
-That's all a connector needs. Leave every other permission at **No access** unless you turn on a feature below.
+That's all a connector needs. Leave every other permission at **No access** unless you want a feature below.
 
 To publish new commits within seconds, subscribe the app to the **Push** event and set its webhook to the URL on the connector's page. Push events need no extra permission.
 
-## Optional write access
+## Features
 
-Both features are off on a new connector. A maintainer turns them on under **Settings → Connectors → (connector) → Write access**; each change is recorded in the audit log. Add the GitHub permission first: with the feature on and the permission missing, Bentra says which permission to add.
+What a connector can do is decided on GitHub, by the GitHub App's permissions or the token's, never in Bentra. Bentra has no switch for it. The connector's page has a read-only **Features** card that shows each feature as **Available**, **Missing permission** or **Can't be checked**. Bentra reads the permissions when you add the connector, rotate its credentials or click **Test connection**.
 
-| Feature | What it does | Turn it on when | GitHub App permissions |
-|---|---|---|---|
-| **Form pull requests** | A form edit made in Bentra is committed to a new branch and opened as a pull request against the workflow's branch. Nothing reaches that branch until someone merges it. | People edit request forms in Bentra's form editor rather than in the repository | Contents: **Read and write**, Pull requests: **Read and write** |
-| **Workflow dispatch** | [`github_workflow_dispatch`](/reference/workflow-syntax#github-actions-steps) steps start a GitHub Actions workflow and follow its run. | Your workflows hand work to GitHub Actions | Actions: **Read and write** |
+| Feature | What it does | GitHub permissions |
+|---|---|---|
+| **Repository workflows and modules** | Read workflow and module files from repositories and publish new commits as versions. | Contents: **Read**, Metadata: **Read** |
+| **Form pull requests** | A form edit made in Bentra is committed to a new branch and opened as a pull request. Nothing reaches the tracked branch until someone merges it. | Contents: **Read and write**, Pull requests: **Read and write** |
+| **Workflow dispatch** | [`github_workflow_dispatch`](/reference/workflow-syntax#github-actions-steps) steps start a GitHub Actions workflow and follow its run. | Actions: **Read and write** |
 
-With **Form pull requests** off, a repository workflow's form tab shows the form read-only: edit `form.yml` in the repository and Bentra publishes it on the next sync.
+To change them, edit the GitHub App's permissions (**Settings → Developer settings → GitHub Apps → Permissions & events**) and accept the new permissions on the installation, or change the token's permissions. GitHub doesn't report a fine-grained token's permissions, so they show as **Can't be checked** and are confirmed when used.
 
-With **Workflow dispatch** off, a workflow version with a `github_workflow_dispatch` step doesn't publish (the step is flagged on the Workflow tab), and a run of an earlier version fails at that step.
+Without **Form pull requests**, a repository workflow's form tab shows the form read-only: edit `form.yml` in the repository and Bentra publishes it on the next sync.
 
-For a `github_workflow_dispatch` step, the target repository must belong to the connector's owner, and the app must be installed on it. The runner gets a token limited to that one repository, with **Actions: Read and write** and **Metadata: Read** only.
+Without **Workflow dispatch**, the Workflow tab warns on a `github_workflow_dispatch` step that uses the connector, and the step fails when it runs. A step can use its own credentials instead: see [below](#authenticating-the-github-actions-step).
+
+For a `github_workflow_dispatch` step that uses the connector, the target repository must belong to the connector's owner, and the app must be installed on it. The runner gets a token limited to that one repository, with **Actions: Read and write** and **Metadata: Read** only.
 
 ## Personal access token
 
-Use a **fine-grained** token limited to the same repositories, with **Contents: Read** and **Metadata: Read**, plus the permissions of any write feature you turn on. The Write access settings still decide what Bentra does with the token, but a token can't be narrowed: whatever it allows, it allows to anyone holding it. A classic token with `repo` scope grants write access to every repository the user can see. The token acts as its owner, so prefer a dedicated machine user. A `github_workflow_dispatch` step uses the token unchanged, so the runner holds all of its access for that step. Both are reasons to prefer the GitHub App.
+Use a **fine-grained** token limited to the same repositories, with **Contents: Read** and **Metadata: Read**, plus the permissions of any [feature](#features) you want. A token can't be narrowed: whatever it allows, it allows to anyone holding it. A classic token with `repo` scope grants write access to every repository the user can see. The token acts as its owner, so prefer a dedicated machine user. A `github_workflow_dispatch` step uses the token unchanged, so the runner holds all of its access for that step. Both are reasons to prefer the GitHub App.
+
+## Authenticating the GitHub Actions step
+
+A [`github_workflow_dispatch`](/reference/workflow-syntax#github-actions-steps) step can use the workflow's connector, or its own credentials set as variables. Needs runner **0.26.0+**.
+
+### Where the credentials come from
+
+The runner chooses once, from the run's variables, in this order:
+
+| Order | Variables | Used as |
+|---|---|---|
+| 1 | `GITHUB_TOKEN` | A token. A fine-grained personal access token is recommended. |
+| 2 | `GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID`, `GITHUB_APP_PRIVATE_KEY` | A GitHub App. The runner signs a JWT with the private key and gets an installation token limited to the step's repository, with Actions: write and Metadata: read. |
+| 3 | None of them | The workflow's GitHub connector. |
+
+Write the names in upper case, as shown. Set them on a [variable collection](/guides/variables-and-secrets#variable-collections) attached to the workflow or in the workflow's own variables, and mark each one **Secret**. `GITHUB_APP_PRIVATE_KEY` is the App's PEM private key; a value with literal `\n` in place of line breaks also works.
+
+- **Both kinds set.** A `GITHUB_TOKEN` together with any `GITHUB_APP_*` variable fails the step with `ambiguous GitHub auth`. Set one or the other.
+- **Some App variables missing.** The step fails and names the missing ones.
+- **No fallback.** When credentials from variables fail, the step fails. It never tries the connector instead.
+- **Neither variables nor a connector.** The step fails in **Set up job**. The Workflow tab warns about this when you publish, and doesn't warn when the variables exist.
+
+The variables don't need a connector, so a Bentra-stored workflow can dispatch GitHub Actions with them.
+
+### Permissions needed
+
+| Credential | Needs |
+|---|---|
+| Fine-grained token | **Actions: Read and write** and **Metadata: Read** on the repository. |
+| Classic token | The `repo` scope. Prefer a fine-grained token. |
+| GitHub App | **Actions: Read and write** and **Metadata: Read**, and the App installed on the repository. |
+
+### GitHub Enterprise Server
+
+Set `GITHUB_API_URL` to your server's API URL, starting with `https://`. It applies to credentials from variables. The runner sends credentials only to hosts its operator allows: add your server's host name to the runner's `BENTRA_GITHUB_API_HOSTS` environment variable (comma-separated; for the Helm chart, through `extraEnv`). `api.github.com` is always allowed.
+
+### Errors
+
+| Message | Cause |
+|---|---|
+| `GITHUB_TOKEN was rejected: expired or invalid` | GitHub returned 401 for the token. |
+| Needs Actions: write on `owner/repo` | GitHub returned 403: the token lacks the permission on that repository. |
+| `GitHub App credentials were rejected` | Check `GITHUB_APP_ID` and `GITHUB_APP_PRIVATE_KEY`. |
+| `GitHub App installation <id> not found or can't access owner/repo` | The installation id is wrong, or the App isn't installed on the repository. |
+| `the GitHub App installation can't grant Actions: write on owner/repo` | The App lacks the Actions permission. |
+
+### Logs and masking
+
+The step's log says which source it used, such as `GitHub auth: workflow variables (token)`, `GitHub auth: workflow variables (GitHub App <app id>)` or `GitHub auth: workflow's connector`, never the value. The token, every line of the private key and the minted installation token are masked in logs even when the variables aren't marked secret. Mark them secret anyway, so nobody can read them back.
+
+### Not Bentra credentials
+
+- The connector's repository-checkout credentials are never used to authenticate to Bentra.
+- `GITHUB_TOKEN` and the `GITHUB_APP_*` variables only call GitHub. They are not Bentra credentials.
 
 ## Storage
 

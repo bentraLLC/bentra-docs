@@ -2,9 +2,9 @@
 title: "Runs"
 ---
 
-A run is one execution of a workflow: from an approved request, or a job trigger (manual, API or schedule). Each time a runner picks it up is an **attempt**; re-running a finished run adds an attempt.
+A run is one execution of a workflow: from an approved request, a job trigger (manual, API or schedule), or another workflow's [`trigger_workflow` step](/guides/workflow-orchestration). Each time a runner picks it up is an **attempt**; re-running a finished run adds an attempt.
 
-Run status: `queued` → `running` → `success`, `failed` or `timeout`; or `cancelled`.
+Run status: `queued` → `running` → `success`, `failed` or `timeout`; or `cancelled`. A running run can pause as `needs_approval` (an [approval step](/guides/approval-steps)) or `waiting_on_run` (waiting on a workflow it triggered).
 
 | Method | Path | Scope | MCP tool |
 |---|---|---|---|
@@ -51,7 +51,7 @@ Anything else is a `400` with the reason in `error`.
 
 ## `GET runs/` and `GET workflows/{id}/runs/`
 
-Runs you can view, newest first. Paginated. Add `?status=` to filter: `queued`, `running`, `needs_approval`, `success`, `failed` (includes timeouts) or `cancelled`.
+Runs you can view, newest first. Paginated. Add `?status=` to filter: `queued`, `running`, `needs_approval`, `waiting_on_run`, `success`, `failed` (includes timeouts) or `cancelled`.
 
 ```json
 {"count": 1, "next": null, "previous": null,
@@ -109,6 +109,30 @@ Each step also has `outputs` (what the step returned, see [Step outputs](/refere
 }
 ```
 
+### Parent and children
+
+`parent` is the run whose [`trigger_workflow` step](/guides/workflow-orchestration) started this one, or `null`:
+
+```json
+"parent": {"run_id": "…", "run_name": "Create group #8", "url": "…",
+           "workflow": {"id": "…", "name": "Create group"},
+           "step_index": 1, "step_name": "Update group datasets", "depth": 1,
+           "origin_user": "Alice Smith"}
+```
+
+`origin_user` is who started the first run in the chain, for display only. `children` lists the runs and requests this run's steps started, oldest first:
+
+```json
+"children": [
+  {"kind": "run", "run_id": "…", "request_id": null, "request_number": null, "url": "…",
+   "status": "success", "workflow": {"id": "…", "name": "Maintain group datasets"},
+   "step_index": 1, "step_name": "Update group datasets", "wait": true,
+   "conclusion": "success", "auto_approved": false, "created_at": "…"}
+]
+```
+
+`kind` is `request` for a request workflow target; `run_id` is `null` until its request is approved. `conclusion` is set only for a step that waited: `success`, `failed`, `timeout`, `cancelled` or `rejected`.
+
 ## `GET runs/{id}/logs/`
 
 Log lines in order, up to 500 per call.
@@ -140,7 +164,7 @@ Queues a finished run again as a new attempt, with the same inputs.
 
 ## `POST runs/{id}/cancel/`
 
-Cancels a run no runner holds. `409` unless it's `queued` or `needs_approval`.
+Cancels a run no runner holds. `409` unless it's `queued`, `needs_approval` or `waiting_on_run`. Cancelling a `waiting_on_run` run also cancels the child it waits on when that child is queued or waiting for approval and the caller could cancel it; a running child continues.
 
 ## Approve or reject
 

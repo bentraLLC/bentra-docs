@@ -1,0 +1,315 @@
+---
+title: "Trigger other workflows"
+description: "Start another Bentra workflow from a step, pass it inputs, and optionally wait for its result."
+---
+
+A `trigger_workflow` step starts another Bentra workflow: a job, or a request workflow whose form it fills in. The step can hand the work off and move on, or pause the run until the other workflow finishes. Use it to chain workflows that different teams own without copying their steps.
+
+This page follows one example. A **Create group** job creates an AD group, then triggers **Maintain group datasets**, a job owned by another team that keeps the group's datasets up to date.
+
+```yaml
+# Create group: workflow.yml
+steps:
+  - id: group
+    name: Create the AD group
+    run: |
+      ./create-group.sh "$GROUP_NAME"
+      echo "group_name=$GROUP_NAME" >> "$BENTRA_OUTPUT_FILE"
+
+  - id: datasets
+    name: Update group datasets
+    trigger_workflow:
+      workflow: "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d"   # Maintain group datasets
+      inputs:
+        group_name: ${{ steps.group.outputs.group_name }}
+        environment: production
+```
+
+`trigger_workflow` steps need runner **0.26.0** or later.
+
+## How it works
+
+- The **target** workflow decides who may trigger it. By default nobody can: its owners turn triggers on and list the workflows allowed to trigger it. See [Let a workflow be triggered](#let-a-workflow-be-triggered).
+- The **source** workflow names the target in a `trigger_workflow` step. When the step runs, Bentra checks the permission, validates the inputs and starts a run of the target (for a job) or opens a request (for a request workflow).
+- The new run is a **child** of the run that started it. Both run pages link to each other. See [Run links](#run-links).
+
+Only workflows in the same organization can trigger each other.
+
+## Let a workflow be triggered
+
+On the target workflow, open **Settings → Permissions → Workflow triggers**.
+
+<Steps>
+<Step title="Turn triggers on">
+Turn on **Allow other workflows to trigger this workflow**. It is off on every workflow until someone turns it on.
+</Step>
+<Step title="Choose where sources may come from">
+Under **Workflows may come from**, pick **This workspace only** (the default) or **Any workspace in the organization**.
+</Step>
+<Step title="Authorize the source workflows">
+Under **Authorized workflows**, add each workflow that may trigger this one. Revoke one from the list to stop it. For a request workflow, tick **Auto-approve** on a source to let its requests skip approval. See [Form targets and auto-approve](#form-targets-and-auto-approve).
+</Step>
+</Steps>
+
+In the example, an owner of **Maintain group datasets** turns triggers on and adds **Create group** to its authorized workflows.
+
+- Changing these settings needs **Manage permissions** on the target: its workflow Admins, owners of its workspace, and organization owners and admins. Adding a source also needs view access to that source. See [Permissions](/guides/permissions#workflow-triggers).
+- The target's **Overview** shows a **Triggered by other workflows** table while triggers are on.
+- The target must be **Active** with a published version. Otherwise the trigger is refused with `target_unavailable`.
+- Bentra checks the permission on every trigger, against the step as written in the source's published version. A runner can't trigger a workflow that its version doesn't name.
+
+With the API: [`workflow-triggers/`](/reference/api/workflow-access#workflow-triggers).
+
+## The `trigger_workflow` step
+
+```yaml
+- id: datasets
+  name: Update group datasets
+  trigger_workflow:
+    workflow: "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d"
+    inputs:
+      group_name: ${{ inputs.group_name }}
+      environment: production
+    wait: false
+    timeout_minutes: 60
+    fail_on_child_failure: true
+    auto_approve: false
+```
+
+| Key | Required | Value |
+|---|---|---|
+| `workflow` | Yes | The target workflow's id. It's in the target's URL, its settings and the API. |
+| `inputs` | No | A mapping of input names to values, at most 50. Names use letters, digits and `_`, and don't start with a digit. Values are text, numbers or `true`/`false`, and can use `${{ inputs.<name> }}`, `${{ vars.<NAME> }}` and `${{ steps.<id>.outputs.<name> }}`. |
+| `wait` | No | Default `false`. With `true`, the run pauses until the child finishes. See [Wait for the result](#wait-for-the-result). |
+| `timeout_minutes` | No | With `wait` only. 1 to 1440, default 60. |
+| `fail_on_child_failure` | No | With `wait` only. Default `true`: the step fails unless the child succeeds. |
+| `auto_approve` | No | Request workflow targets only. Default `false`. The source's authorization on the target must allow it. |
+
+`id`, `name`, `if` and `continue_on_error` work as on any step. A step has one kind: `trigger_workflow` can't be combined with `run`, `module`, `github_workflow_dispatch` or `approval`.
+
+### What Bentra checks when you publish
+
+| Problem | Result |
+|---|---|
+| A malformed `trigger_workflow` block or an unknown key in it | Error |
+| No workflow with that id in the organization | Error |
+| The workflow triggers itself | Error |
+| `auto_approve` on a job target | Error |
+| The target doesn't authorize this workflow yet | Warning |
+| The target isn't active or has no published version | Warning |
+| An input name the target doesn't declare, or a required one missing | Warning |
+| `auto_approve` that the target's authorization doesn't allow | Warning |
+
+Warnings don't stop you publishing: they're for things that may be fixed later, such as the target authorizing this workflow. The **Workflow** tab shows both. See [What Bentra checks](/reference/workflow-syntax#what-bentra-checks).
+
+### Step outputs
+
+Every `trigger_workflow` step returns these [outputs](/reference/workflow-syntax#step-outputs), readable as `steps.<id>.outputs.<name>` by later steps:
+
+| Output | Value |
+|---|---|
+| `run_id` | The child run's id. Empty for a request still waiting for approval. |
+| `request_id` | The request's id, for a request workflow target. |
+| `url` | A link to the child run or request. |
+| `status` | The child's status when the step ended. |
+| `conclusion` | With `wait`: `success`, `failed`, `timeout`, `cancelled` or `rejected`. Empty without `wait`. |
+
+## Hand off and continue
+
+With `wait: false`, the default, the step succeeds as soon as Bentra accepts the trigger, and the run goes on to its next step. The child runs on its own.
+
+```yaml
+steps:
+  - id: group
+    name: Create the AD group
+    run: |
+      ./create-group.sh "$GROUP_NAME"
+      echo "group_name=$GROUP_NAME" >> "$BENTRA_OUTPUT_FILE"
+
+  - id: datasets
+    name: Update group datasets
+    trigger_workflow:
+      workflow: "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d"
+      inputs:
+        group_name: ${{ steps.group.outputs.group_name }}
+
+  - name: Report
+    run: echo "Datasets update started: $(jq -r '.datasets.url' "$BENTRA_STEP_OUTPUTS")"
+```
+
+**Create group** ends as **Success** whatever happens to the datasets run afterwards.
+
+## Wait for the result
+
+With `wait: true`, the run pauses at the step until the child finishes, then continues from the next step.
+
+```yaml
+steps:
+  - id: group
+    name: Create the AD group
+    run: |
+      ./create-group.sh "$GROUP_NAME"
+      echo "group_name=$GROUP_NAME" >> "$BENTRA_OUTPUT_FILE"
+
+  - id: datasets
+    name: Update group datasets
+    trigger_workflow:
+      workflow: "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d"
+      inputs:
+        group_name: ${{ steps.group.outputs.group_name }}
+      wait: true
+      timeout_minutes: 120
+
+  - name: Announce the group
+    run: ./announce.sh "$GROUP_NAME"
+```
+
+<Steps>
+<Step title="The run pauses">
+Once Bentra accepts the trigger, the run releases its runner and shows **Waiting on workflow** (`waiting_on_run` in the API). It uses no runner while it waits.
+</Step>
+<Step title="The child finishes">
+The run is queued again. A runner continues at the step after `trigger_workflow`, with the child's result in the step's outputs.
+</Step>
+<Step title="The step passes or fails">
+The step passes when the child's conclusion is `success`. Otherwise it fails with `Child run <url> finished <conclusion>`, unless `fail_on_child_failure: false`, in which case it passes and later steps can read `steps.<id>.outputs.conclusion`.
+</Step>
+</Steps>
+
+The conclusion is one of:
+
+| Conclusion | When |
+|---|---|
+| `success` | The child run succeeded. |
+| `failed` | The child run failed. |
+| `timeout` | `timeout_minutes` passed first. The child keeps running. |
+| `cancelled` | The child run, or its request, was cancelled. |
+| `rejected` | The child's request was rejected. |
+
+The pause works like an [approval step](/guides/approval-steps#what-carries-across-the-pause): the runner that continues starts with a fresh copy of the workflow's files. Earlier step outputs carry across; files written before the pause, installed tools and environment variables set by earlier steps do not. Pass what later steps need through outputs, or recreate it.
+
+## Trigger several workflows
+
+A workflow can have as many `trigger_workflow` steps as it needs. Steps run in order, so a step with `wait: true` holds back the steps after it.
+
+```yaml
+steps:
+  - id: group
+    name: Create the AD group
+    run: |
+      ./create-group.sh "$GROUP_NAME"
+      echo "group_name=$GROUP_NAME" >> "$BENTRA_OUTPUT_FILE"
+
+  - name: Update group datasets
+    trigger_workflow:
+      workflow: "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d"
+      inputs:
+        group_name: ${{ steps.group.outputs.group_name }}
+
+  - id: access
+    name: Request access for the owners
+    trigger_workflow:
+      workflow: "0b9e8d7c-6a5f-4e3d-8c2b-1a0f9e8d7c6b"   # a request workflow
+      inputs:
+        group_name: ${{ steps.group.outputs.group_name }}
+        reason: New group
+      wait: true
+      fail_on_child_failure: false
+
+  - name: Note a rejected access request
+    if: steps.access.outputs.conclusion == 'rejected'
+    run: echo "Access was not granted for $GROUP_NAME"
+```
+
+## Declare the inputs a job takes
+
+A job can declare the inputs it accepts under `inputs.parameters` in its own `workflow.yml`. **Maintain group datasets** declares:
+
+```yaml
+inputs:
+  parameters:
+    group_name: { type: string, required: true, description: "AD group" }
+    environment: { type: string, default: staging, enum: [staging, production] }
+    count: { type: number, default: 1 }
+    dry_run: { type: boolean, default: false }
+```
+
+| Key | Value |
+|---|---|
+| `type` | `string`, `number` or `boolean`. |
+| `required` | `true` when a value must be given. |
+| `default` | Used when no value is given. |
+| `enum` | The values allowed. |
+| `description` | Shown in the editor's step builder. |
+
+A job declares at most 50 parameters. When it declares them, every trigger is checked against them: from another workflow, and also manual and API runs (`runtime_variables`). Unknown names are refused, required ones are checked, values are converted to the declared type and defaults are filled in. A job without `inputs.parameters` accepts any runtime variables, as before.
+
+The step's inputs reach the child as [runtime variables](/guides/variables-and-secrets#variables-for-a-single-run): environment variables and `inputs.<name>`.
+
+## Form targets and auto-approve
+
+When the target is a request workflow, the step fills in its form. Bentra opens a request with no submitter and checks the inputs against `form.yml` exactly as for a form submission. Password fields can't be filled by a trigger.
+
+The request then goes through its normal approval. To skip it, both must be true:
+
+- The target's owner ticked **Auto-approve** on this source in **Workflow triggers**.
+- The step sets `auto_approve: true`.
+
+The request is then approved automatically and its run starts. `auto_approve: true` without the target's permission is refused with `auto_approve_denied`.
+
+## Who the child runs as
+
+A `trigger_workflow` step needs no API token. The runner calls Bentra with the credential of the job it's running, and Bentra acts as the source workflow, through that run. The audit log records the runner job as the actor.
+
+- The child's trigger is **Workflow**. Nobody is recorded as having started it.
+- The person who started the first run in the chain is shown as **requested originally by**. This is for display and the audit log only: it never grants or limits anything.
+- Whether a trigger is allowed depends only on the target's **Workflow triggers** settings.
+
+## Run links
+
+- A child run page's **Triggered by** reads **Workflow · Create group, step Update group datasets · requested originally by** the person who started the parent.
+- The parent run page has a **Related runs** row listing each child run or request, with its status, the step that started it, whether the step waited and the conclusion, and whether it was auto-approved.
+- On the **Runs** page, filter **Trigger** by **Workflow**.
+- In the API, [`GET runs/{id}/`](/reference/api/runs#parent-and-children) returns `parent` and `children`.
+
+## Limits and safety
+
+- **Depth.** A chain of triggered runs is at most 5 deep. A deeper trigger is refused with `depth_exceeded`.
+- **Cycles.** A workflow already in the chain, including the source itself, can't be triggered again. Refused with `cycle`.
+- **Fan-out.** One run can start at most 50 other runs. More is refused with `fan_out_exceeded`.
+- **One child per step.** If the runner retries a trigger, Bentra returns the same child instead of starting another. [Re-running](/guides/runs#re-run-a-run) the parent creates new children.
+- **Secrets are never passed.** An input that reads a secret variable, a `GITHUB_TOKEN` / `GITHUB_APP_*` variable or a password field, or that contains a secret value, fails the step with `secret values can't be passed to another workflow`. The child doesn't inherit the parent's variables or secrets: it gets its own from its own workflow and collections.
+- **Cancelling.** A run that is **Waiting on workflow** can be cancelled. The child it waits on is cancelled with it if it is still queued or waiting for approval and you could cancel it yourself; a child that is already running continues, and can't be cancelled yet. Children started without `wait` are not affected.
+- **Child cancelled or rejected.** The waiting step's conclusion is `cancelled` or `rejected`.
+
+## Troubleshooting
+
+When Bentra refuses a trigger, the step fails with a code and a message. A refused trigger isn't retried.
+
+| Code | Meaning | Fix |
+|---|---|---|
+| `not_declared` | The source's published version has no such `trigger_workflow` step. | Publish a version with the step. |
+| `not_authorized` | The target doesn't accept triggers, the source is outside its scope or not authorized, or there's no such workflow. The message is the same in each case. | Ask the target's owners to add the source under **Workflow triggers**, and check the id. |
+| `target_unavailable` | The target isn't active, has no published version, or couldn't take the run. | Activate the target or publish a version. |
+| `invalid_inputs` | The inputs don't match the target's `inputs.parameters` or form. | Check names, required inputs, types and allowed values. |
+| `depth_exceeded` | The chain is already 5 runs deep. | Trigger fewer levels deep. |
+| `cycle` | The target is already in the chain. | Remove the loop. |
+| `fan_out_exceeded` | The run already started 50 other runs. | Start fewer runs from one run. |
+| `auto_approve_denied` | `auto_approve: true`, but the target's authorization doesn't allow it. | Ask for **Auto-approve** on the source, or remove `auto_approve`. |
+
+A waiting step that fails with `Child run <url> finished failed` points to the child's run: open the link.
+
+## Build the step in the editor
+
+For a Bentra-stored workflow, open **Files**, then **Add step → Trigger Bentra Workflow (Built-in)**.
+
+<Tabs>
+<Tab title="Build">
+Pick a workflow this one may trigger. The input rows are filled in from the target's `inputs.parameters` or form fields. Set wait, the timeout, whether to fail on a child failure and auto-approve, check the preview, then **Insert** the step or **Copy** it.
+</Tab>
+<Tab title="Examples">
+Ready-made **Async**, **Wait** and **Multiple** steps to **Copy**.
+</Tab>
+</Tabs>
+
+**Add step → Module action** adds a [module step](/modules/use-in-workflows) the same way. For a repo-backed workflow, copy the YAML into `workflow.yml` in the repository.

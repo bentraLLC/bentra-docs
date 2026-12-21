@@ -88,7 +88,7 @@ Whoever creates a workflow gets the **Admin** role on it. Give others access fro
 | Pause or activate, archive or delete it | | Yes | Yes |
 | Re-run and cancel runs, start held requests | | Yes | Yes |
 | [Skip approval](/guides/requests-and-approvals#skip-approval) through the API | | Yes | Yes |
-| Manage who has which role | | | Yes |
+| Manage who has which role, and which workflows may trigger it | | | Yes |
 
 The **Settings** and **Variables** pages need Editor. Workspace members without a role see the **Overview**, **Runs**, **Form**, **Files** and **Datasets** tabs, read-only. Forms published to the portal don't need any role.
 
@@ -125,6 +125,14 @@ A request workflow's form settings decide who can find the form:
 - **Workspaces**: **This workspace only**, **Selected workspaces** or **All workspaces in the org**. Members of shared workspaces can submit the form and read its runs, logs and requests, but never edit it; only the workflow's home workspace can change it.
 - **Listed in Forms section**: off makes the form reachable by direct link only.
 - **Show in request portal**: everyone in the organization can find and submit it from the portal.
+
+### Workflow triggers
+
+A workflow's **Settings → Permissions → Workflow triggers** decides which other workflows may start it with a [`trigger_workflow` step](/guides/workflow-orchestration). It is off on every workflow until someone turns it on.
+
+- Changing it needs **Manage permissions** on that workflow: its Admins, owners of its workspace, and organization owners and admins. Authorizing a source workflow also needs view access to the source.
+- Through the API, changes need the `manage:workflow_access` scope. See [Workflow triggers](/reference/api/workflow-access#workflow-triggers).
+- A triggered run acts as the source workflow, not as a person. Who started the first run is shown, but never decides what the triggered run may do.
 
 ### Requestors
 

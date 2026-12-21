@@ -10,14 +10,14 @@ Connect the [Bentra MCP server](/ai/mcp-server) to Claude, Cursor or another age
 > Create a job in the Platform workspace that runs `terraform plan` for acme/infra every night at 2am UTC and fails if the plan has changes.
 </Tip>
 
-A workflow is a YAML file listing the steps a runner executes. Each step is a bash script, an action of a [module](#module-steps), or a [GitHub Actions workflow](#github-actions-steps) that the runner triggers and waits for. Steps run in order, in one workspace that holds the workflow's files.
+A workflow is a YAML file listing the steps a runner executes. Each step is a bash script, an action of a [module](#module-steps), a [GitHub Actions workflow](#github-actions-steps) that the runner triggers and waits for, or [another Bentra workflow](#bentra-workflow-steps) that it triggers. Steps run in order, in one workspace that holds the workflow's files.
 
 ## About YAML syntax for workflows
 
 - For a VCS workflow, the file lives in the workflow's [working directory](/guides/bentra-stored-workflows#working-directory-and-file-names) in the repository (empty means the repository root), named `workflow.yml`, `workflow.yaml`, `WORKFLOW.yml` or `WORKFLOW.yaml`. Keep only one of them: two in the same folder fail the sync. For a local workflow, it's `workflow.yml` at the top level of the file set.
 - Bentra checks the whole file before a version can be published, synced or made active. A file with problems can't run. See [What Bentra checks](#what-bentra-checks).
 - Local workflow file sets are limited to 256 KB per file, 2 MB in total, 100 files, and a path depth of 10.
-- Bentra workflows are **not** GitHub Actions. There is no `on`, `jobs`, `runs-on`, `needs` or `uses`, and `${{ }}` works only in a step's [`if`](#steps--if) and in a [module step's](#module-steps) inputs and auth, not inside `run` scripts. Triggers, approvals, schedules, and runner selection are configured in the Bentra UI. See [Configured outside the YAML](#configured-outside-the-yaml). To run an existing GitHub Actions workflow, including reusable ones, use a [`github_workflow_dispatch` step](#github-actions-steps).
+- Bentra workflows are **not** GitHub Actions. There is no `on`, `jobs`, `runs-on`, `needs` or `uses`, and `${{ }}` works only in a step's [`if`](#steps--if), in a [module step's](#module-steps) inputs and auth, and in a [`trigger_workflow` step's](#bentra-workflow-steps) inputs, not inside `run` scripts. Triggers, approvals, schedules, and runner selection are configured in the Bentra UI. See [Configured outside the YAML](#configured-outside-the-yaml). To run an existing GitHub Actions workflow, including reusable ones, use a [`github_workflow_dispatch` step](#github-actions-steps).
 
 ### Example: a complete workflow
 
@@ -69,12 +69,12 @@ A version can be published, synced or made active only when `workflow.yml` passe
 |---|---|
 | The file is valid YAML with a `steps` list | `Not valid YAML: ...` |
 | Only known keys are used | `Step 2: Unknown key 'runs'. Did you mean 'run'?` |
-| Each step has exactly one of `run`, `module` or `github_workflow_dispatch` | `Step 3: A step needs one of run, module or github_workflow_dispatch.` |
+| Each step has exactly one of `run`, `module`, `github_workflow_dispatch` or `trigger_workflow` | `Step 3: A step needs one of run, module, github_workflow_dispatch or trigger_workflow.` |
 | Step `id`s are well formed and unique | `Step 4: id 'plan' is used by an earlier step.` |
 | Every `if` is a valid condition that reads earlier steps only | `Step 5: if: reads steps.plan, but no earlier step has id: plan.` |
-| [Module steps](/modules/use-in-workflows#what-bentra-checks-when-you-publish-the-workflow), GitHub Actions blocks and dataset declarations are well formed | `Step 6: repo must be owner/name.` |
+| [Module steps](/modules/use-in-workflows#what-bentra-checks-when-you-publish-the-workflow), GitHub Actions blocks, [`trigger_workflow` blocks](/guides/workflow-orchestration#what-bentra-checks-when-you-publish), dataset declarations and `inputs.parameters` are well formed | `Step 6: repo must be owner/name.` |
 
-Keys Bentra refuses, with what to use instead: `retry`, `env`, `uses`, `with`, `needs`, and `timeout_minutes` on a script step. A condition that reads a form field the form doesn't have is a warning, not an error.
+Keys Bentra refuses, with what to use instead: `retry`, `env`, `uses`, `with`, `needs`, and `timeout_minutes` on a script step. A condition that reads a form field the form doesn't have is a warning, not an error, as are the [`trigger_workflow` warnings](/guides/workflow-orchestration#what-bentra-checks-when-you-publish) and a `github_workflow_dispatch` step with no GitHub connector and no [GitHub variables](#authentication).
 
 The JSON schema for the allowed keys is at [`GET schemas/workflow/`](/reference/api/files#validate).
 
@@ -126,7 +126,7 @@ Steps run one at a time, in order. By default the first failing step stops the r
 
 ## `steps[*].run`
 
-**Required in practice.** The bash script to execute. A step has exactly one of `run`, [`module`](#module-steps) or [`github_workflow_dispatch`](#github-actions-steps). It runs as:
+**Required in practice.** The bash script to execute. A step has exactly one of `run`, [`module`](#module-steps), [`github_workflow_dispatch`](#github-actions-steps) or [`trigger_workflow`](#bentra-workflow-steps). It runs as:
 
 ```text
 bash --noprofile --norc -eo pipefail -c "<run>"
@@ -158,7 +158,7 @@ steps:
 
 ## `steps[*].if`
 
-**Optional.** A condition. The step runs when it is true and is skipped when it is false. It works on every kind of step: `run`, `module` and `github_workflow_dispatch`. Needs runner **0.19.1+**.
+**Optional.** A condition. The step runs when it is true and is skipped when it is false. It works on every kind of step: `run`, `module`, `github_workflow_dispatch` and `trigger_workflow`. Needs runner **0.19.1+**.
 
 ```yaml
 steps:
@@ -325,7 +325,7 @@ Or write one JSON object, which suits tools that print JSON:
 Where outputs can be read:
 
 - In [`if`](#steps--if): `steps.<id>.outputs.<name>`.
-- In a [module step's](#module-steps) inputs: `${{ steps.<id>.outputs.<name> }}`.
+- In a [module step's](#module-steps) or [`trigger_workflow` step's](#bentra-workflow-steps) inputs: `${{ steps.<id>.outputs.<name> }}`.
 - In any script: the JSON file at `$BENTRA_STEP_OUTPUTS` holds every earlier step's outputs, keyed by step `id`.
 
 ```yaml
@@ -399,7 +399,7 @@ steps:
 A `github_workflow_dispatch` step triggers a GitHub Actions workflow, waits for its run, and passes only when the run concludes `success`. GitHub runs the work, on GitHub-hosted or your own runners. The GitHub workflow can call [reusable workflows](https://docs.github.com/en/actions/sharing-automations/reusing-workflows) and use GitHub secrets, environments and OIDC as usual.
 
 <Info>
-The workflow's source must be a GitHub repository: the step uses the workflow's own GitHub connector. The connector needs **Actions: Read and write** (see [Connectors](/reference/connectors#github-app-recommended)).
+By default the step uses the workflow's own GitHub connector, so the workflow's source must be a GitHub repository and the connector needs **Actions: Read and write**. Alternatively, give the step its own credentials with variables. See [Authentication](#authentication).
 </Info>
 
 ```yaml
@@ -417,7 +417,7 @@ steps:
 
 | Key | Required | Value |
 |---|---|---|
-| `repo` | Yes | The repository holding the GitHub workflow, as `owner/name`. It must belong to the connector's owner. |
+| `repo` | Yes | The repository holding the GitHub workflow, as `owner/name`. With the connector, it must belong to the connector's owner. |
 | `workflow` | Yes | The workflow file name in `.github/workflows/`, such as `deploy.yml`, or its numeric id. The workflow must have an `on: workflow_dispatch` trigger. |
 | `ref` | Yes | The branch or tag to run the workflow from. |
 | `inputs` | No | What to send: `bentra.form_payload` or a list of form field ids. See [Sending inputs](#sending-inputs). Omit it to send nothing. |
@@ -425,6 +425,16 @@ steps:
 | `timeout_minutes` | No | 1 to 360. How long to wait for the GitHub run. The run's overall timeout still applies. |
 
 `name` and `continue_on_error` work as they do for `run` steps. A step with an unknown key, or with both `run` and `github_workflow_dispatch`, fails the run before any step executes.
+
+### Authentication
+
+Needs runner **0.26.0+**. The runner picks one source of GitHub credentials from the run's [variables](/guides/variables-and-secrets), in this order:
+
+1. `GITHUB_TOKEN`: used as a token.
+2. `GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID` and `GITHUB_APP_PRIVATE_KEY`: the runner signs in as that GitHub App and gets a token limited to the step's repository.
+3. Neither: the workflow's GitHub connector.
+
+Setting both a token and App variables fails the step, and so does setting only some of the App variables. Credentials from variables that GitHub rejects never fall back to the connector. The permissions needed, GitHub Enterprise Server and how the values are masked are in [Authenticating the GitHub Actions step](/reference/connectors#authenticating-the-github-actions-step).
 
 ### Sending inputs
 
@@ -496,7 +506,8 @@ Form values are user input. In the GitHub workflow, pass them to `run:` through 
 
 | Situation | Result |
 |---|---|
-| The connector can't dispatch (missing Actions permission, app not installed on the repo) | The step fails with GitHub's message |
+| The connector or the credentials in variables can't dispatch (missing Actions permission, app not installed on the repo, token expired) | The step fails with the reason. See [Authenticating the GitHub Actions step](/reference/connectors#authenticating-the-github-actions-step) |
+| No connector and no GitHub variables | The step fails in **Set up job** |
 | The repository or workflow doesn't exist, the ref is wrong, an input isn't declared or a value doesn't match its type | The step fails with GitHub's message |
 | GitHub rate-limits the request | The runner waits and tries again |
 | The request times out, or GitHub returns a server error, while dispatching | The step fails and is **not** retried: GitHub may have started the run, and a retry could deploy twice. Check the workflow's runs on GitHub |
@@ -505,6 +516,34 @@ Form values are user input. In the GitHub workflow, pass them to `run:` through 
 | The runner stops mid-run | The GitHub run continues and Bentra marks the run lost. Re-running starts a new GitHub run |
 | The Bentra run is cancelled | Not supported while it's running yet. Cancel the GitHub run on GitHub |
 | GitHub Enterprise Server that doesn't return run ids | Only `wait: false` works |
+
+## Bentra workflow steps
+
+A `trigger_workflow` step starts another Bentra workflow in the same organization: a run of a job, or a request on a request workflow. Needs runner **0.26.0+**. The target must allow this workflow to trigger it. See [Trigger other workflows](/guides/workflow-orchestration).
+
+```yaml
+steps:
+  - id: datasets
+    name: Update group datasets
+    trigger_workflow:
+      workflow: "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d"
+      inputs:
+        group_name: ${{ inputs.group_name }}
+        environment: production
+      wait: true
+      timeout_minutes: 60
+```
+
+| Key | Required | Value |
+|---|---|---|
+| `workflow` | Yes | The target workflow's id. |
+| `inputs` | No | A mapping, at most 50 entries. Names match `^[A-Za-z_][A-Za-z0-9_]*$`. Values are text, numbers or `true`/`false`, and can use `${{ inputs.<name> }}`, `${{ vars.<NAME> }}` and `${{ steps.<id>.outputs.<name> }}`. A value that reads a secret variable or a password field fails the step. |
+| `wait` | No | Default `false`: the step passes once Bentra accepts the trigger. With `true`, the run pauses as **Waiting on workflow** and continues when the child finishes. |
+| `timeout_minutes` | No | With `wait`. 1 to 1440, default 60. The child keeps running after the timeout. |
+| `fail_on_child_failure` | No | With `wait`. Default `true`: the step fails unless the child succeeds. |
+| `auto_approve` | No | Request workflow targets only, default `false`. Approves the request automatically, if the target allows it for this workflow. |
+
+The step's outputs are `run_id`, `request_id`, `url`, `status` and `conclusion` (`success`, `failed`, `timeout`, `cancelled` or `rejected` with `wait`, otherwise empty). `id`, `name`, `if` and `continue_on_error` work as they do for `run` steps. Like an [approval](#steps--approval), a waiting step continues on a fresh copy of the workflow's files: step outputs carry across, files do not.
 
 ---
 
@@ -612,11 +651,34 @@ steps:
 
 ## `inputs`
 
-**Optional.** Declares other jobs' datasets this workflow reads. Both job and request workflows can declare inputs.
+**Optional.** Declares the parameters a job accepts, and other jobs' datasets this workflow reads.
+
+### `inputs.parameters`
+
+The inputs a job accepts when it's started by another workflow's [`trigger_workflow` step](#bentra-workflow-steps), manually or through the API. At most 50.
+
+```yaml
+inputs:
+  parameters:
+    group_name: { type: string, required: true, description: "AD group" }
+    environment: { type: string, default: staging, enum: [staging, production] }
+    count: { type: number, default: 1 }
+    dry_run: { type: boolean, default: false }
+```
+
+| Key | Value |
+|---|---|
+| `type` | `string`, `number` or `boolean` |
+| `required` | `true` when a value must be given |
+| `default` | The value used when none is given |
+| `enum` | The values allowed |
+| `description` | Shown when building a `trigger_workflow` step in the editor |
+
+When a job declares parameters, every trigger is checked against them, including manual and API runs (`runtime_variables`): unknown names are refused, required ones are checked, values are converted to the declared type and defaults are filled in. A job without `inputs.parameters` accepts any runtime variables. A request workflow's inputs are its form fields: see [`form.yml`](/reference/form-syntax).
 
 ### `inputs.datasets`
 
-A non-empty list of `{job, dataset}` entries. `job` is the slug of the job that publishes the dataset.
+Both job and request workflows can declare dataset inputs. A non-empty list of `{job, dataset}` entries. `job` is the slug of the job that publishes the dataset.
 
 ```yaml
 inputs:
@@ -653,7 +715,7 @@ Each field in the submitted [form](/reference/form-syntax) becomes an environmen
 
 ### Variables and secrets
 
-Variables and secrets from the workflow's variable collections are injected as upper-cased environment variables. They **override** a form input with the same name.
+Variables and secrets from the workflow's variable collections and its own variables are injected as upper-cased environment variables. They **override** a form input or runtime variable with the same name. When names clash between collections, a later collection wins, and the workflow's own variables win over every collection. See [When names clash](/guides/variables-and-secrets#when-names-clash).
 
 ### System variables
 
@@ -1198,6 +1260,7 @@ These settings are made in the Bentra UI or API rather than in `workflow.yml`:
 | Approvals, auto-deploy on approval, form visibility | Request settings |
 | Email notifications | Settings → Notifications. See [Notifications](/guides/notifications). |
 | Manual and API triggers | Job settings |
+| Which workflows may trigger this one | Settings → Permissions → Workflow triggers. See [Trigger other workflows](/guides/workflow-orchestration#let-a-workflow-be-triggered). |
 | Schedules (cron and timezone) | Job settings |
 | Runner pool | Workflow settings. See [Install a runner](/runners/install). |
 | Variables and secrets | Variable collections attached to the workflow |

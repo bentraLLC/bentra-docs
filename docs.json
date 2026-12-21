@@ -95,6 +95,7 @@
               "guides/bentra-stored-workflows",
               "guides/runs",
               "guides/approval-steps",
+              "guides/workflow-orchestration",
               "guides/notifications",
               "guides/job-datasets",
               "guides/variables-and-secrets",
