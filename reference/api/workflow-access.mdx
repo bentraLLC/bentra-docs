@@ -164,11 +164,14 @@ Which other workflows may start this one with a [`trigger_workflow` step](/guide
      "allow_auto_approve": false, "granted_by": "alice", "created_at": "2026-12-01T09:00:00+00:00",
      "active": true, "reason": ""}
   ],
-  "can_manage": true
+  "can_manage": true,
+  "auto_approve_supported": false,
+  "can_allow_auto_approve": false,
+  "triggers_supported": true
 }
 ```
 
-`scope` is `workspace` (sources from the target's workspace only) or `organization` (any workspace in the organization). A grant is `active` when it applies now; when it doesn't, for example because triggers are off or the scope no longer includes the source's workspace, `reason` says why. `can_manage` says whether you can change the settings.
+`scope` is `workspace` (sources from the target's workspace only) or `organization` (any workspace in the organization). A grant is `active` when it applies now; when it doesn't, for example because triggers are off or the scope no longer includes the source's workspace, `reason` says why. `can_manage` says whether you can change the settings. `auto_approve_supported` is true for a request workflow; `can_allow_auto_approve` says whether you, with this token, may turn auto-approve on; `triggers_supported` is false for an Infrastructure workflow, which can't be a target.
 
 ### `PUT workflows/{id}/workflow-triggers/`
 
@@ -184,13 +187,13 @@ Either key can be left out to keep its value. Returns the settings, as `GET` doe
 {"source_id": "…", "allow_auto_approve": false}
 ```
 
-Authorizes the workflow `source_id` to trigger this one. `allow_auto_approve` lets the source's `trigger_workflow` step approve its request automatically, and is only allowed when the target is a request workflow.
+Authorizes the workflow `source_id` to trigger this one. `allow_auto_approve` lets the source's `trigger_workflow` step approve its request automatically, and is only allowed when the target is a request workflow. Setting it to `true` skips approval, so it also needs the **Skip approval** permission on the target and a token with the `skip:workflow_approval` scope; an AI agent's token never has that scope. Infrastructure workflows can't be targets.
 
-**Response** `201`: `{"success": true, "grant": {…}}`. **Errors:** `404` when there's no such workflow in the organization or you can't view it; `400` with the reason in `error`, for example `allow_auto_approve` on a job.
+**Response** `201`: `{"success": true, "grant": {…}}`. **Errors:** `404` when there's no such workflow in the organization or you can't view it; `403` when `allow_auto_approve` is `true` without the **Skip approval** permission or the `skip:workflow_approval` scope; `400` with the reason in `error`, for example `allow_auto_approve` on a job or an Infrastructure target.
 
 ### `PATCH workflows/{id}/workflow-triggers/grants/{grant_id}/`
 
-`{"allow_auto_approve": true}`. Returns `{"success": true, "grant": {…}}`. `404` for an unknown grant.
+`{"allow_auto_approve": true}`. Returns `{"success": true, "grant": {…}}`. `404` for an unknown grant. Turning auto-approve on needs the same permission and scope as on create (`403` otherwise); turning it off doesn't.
 
 ### `DELETE workflows/{id}/workflow-triggers/grants/{grant_id}/`
 

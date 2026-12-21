@@ -37,7 +37,7 @@ Only workflows in the same organization can trigger each other.
 
 ## Let a workflow be triggered
 
-On the target workflow, open **Settings → Permissions → Workflow triggers**.
+On the target workflow, open **Settings → Permissions → Workflow triggers**. Job and request workflows can be targets; Infrastructure workflows can't, though they can trigger others.
 
 <Steps>
 <Step title="Turn triggers on">
@@ -252,7 +252,7 @@ When the target is a request workflow, the step fills in its form. Bentra opens 
 
 The request then goes through its normal approval. To skip it, both must be true:
 
-- The target's owner ticked **Auto-approve** on this source in **Workflow triggers**.
+- Someone with the **Skip approval** permission on the target ticked **Auto-approve** on this source in **Workflow triggers**. Without that permission the checkbox is unavailable.
 - The step sets `auto_approve: true`.
 
 The request is then approved automatically and its run starts. `auto_approve: true` without the target's permission is refused with `auto_approve_denied`.
