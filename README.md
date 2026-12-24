@@ -13,9 +13,8 @@ Documentation for Bentra, published with [Mintlify](https://mintlify.com). `docs
 | `reference/api/` | Yes | REST API reference |
 | `legal/` | Yes | Terms of Service, Privacy Policy, DPA, subprocessors |
 | `mcp.mdx` | Yes | Bentra MCP server |
-| `internal/` | No | Architecture, roadmap, journal, development guide, subprojects, license management |
 
-`.mintignore` keeps `internal/` and this README off the site. Internal pages are plain Markdown for reading in the repo.
+`.mintignore` keeps this README off the site. This repo is public: don't add internal notes here.
 
 ## Legal pages
 

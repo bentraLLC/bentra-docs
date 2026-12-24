@@ -1,5 +1,4 @@
-# Internal docs: kept in the repo, never published
-internal/
+# Kept in the repo, never published
 README.md
 .venv/
 scripts/
