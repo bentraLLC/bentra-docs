@@ -3,7 +3,7 @@ title: "Runs"
 description: "Follow a run step by step, read its logs and checks, and re-run or cancel it."
 ---
 
-A **run** is one execution of a workflow: from an approved request, or from a job's manual trigger, API call or schedule. A runner in the workflow's [runner pool](/runners/install) picks it up and executes the steps in `workflow.yml`.
+A **run** is one execution of a workflow: from an approved request, from a job's manual trigger, API call or schedule, or from [another workflow](/guides/workflow-orchestration). A runner in the workflow's [runner pool](/runners/install) picks it up and executes the steps in `workflow.yml`.
 
 Each time a runner picks up a run is an **attempt**. A run starts with attempt #1; [re-running](#re-run-a-run) it adds attempt #2, and so on. The run keeps its name and inputs across attempts.
 
@@ -16,7 +16,7 @@ Narrow the list with:
 - The status cards at the top: **All**, **Queued**, **Running**, **Success**, **Failed** and **Cancelled**, each with a count.
 - The workflow rail on the left, or the **All workflows** menu.
 - The search box. It matches runs, the people who started them, and tags.
-- **Filters**: **Trigger** (**Form**, **Manual** or **API**) and **Tag** (the tags set in a workflow's **Settings → General → Tags**).
+- **Filters**: **Trigger** (**Form**, **Manual**, **API** or **Workflow**) and **Tag** (the tags set in a workflow's **Settings → General → Tags**).
 
 Each row shows the run, its status, who or what triggered it, when it started and how long it took. Click a run to open it.
 
@@ -29,10 +29,11 @@ Each row shows the run, its status, who or what triggered it, when it started an
 | **Queued** | Waiting for a runner in the pool, or for a free slot when the organization is at its [concurrent run limit](/plans#concurrent-runs). |
 | **Running** | A runner is executing it. |
 | **Needs approval** | The run stopped at an [approval step](/guides/approval-steps) and is waiting for someone to approve. No runner is in use. |
+| **Waiting on workflow** | The run stopped at a [`trigger_workflow` step with `wait: true`](/guides/workflow-orchestration#wait-for-the-result) and is waiting for the run it started to finish. No runner is in use. |
 | **Success** | Every step succeeded. |
 | **Failed** | A step failed, a check failed, or setup failed. |
 | **Timeout** | A step or the whole run took too long. |
-| **Cancelled** | Cancelled before a runner picked it up, while it waited for approval, or because nobody approved it within 14 days. |
+| **Cancelled** | Cancelled before a runner picked it up, while it waited for approval or on another workflow, or because nobody approved it within 14 days. |
 
 The run page says why a run is **Queued**:
 
@@ -60,6 +61,7 @@ The pipeline lists your `workflow.yml` steps plus the ones Bentra adds:
 | Your steps | Workflow | In the order of `workflow.yml`. |
 | Your [module steps](/modules/use-in-workflows) | Module action | Runs one action of a module. Its **Details** tab shows the module, version and action, and what the action returned. |
 | Your [GitHub Actions steps](/reference/workflow-syntax#github-actions-steps) | GitHub workflow | Triggers a GitHub Actions workflow and waits for it. Its **GitHub run** check links to the run on GitHub. |
+| Your [Bentra workflow steps](/reference/workflow-syntax#bentra-workflow-steps) | Trigger workflow | Starts another Bentra workflow, and with `wait: true` waits for it. Its **Bentra workflow** check links to the child run or request. |
 | **Publish datasets** | Publish datasets | Only for jobs that declare datasets. See [Job datasets](/guides/job-datasets). |
 
 The runner doesn't install a workflow's own `requirements.txt` or `package.json`: a step does. See [Installing dependencies and tools](/reference/workflow-syntax#installing-dependencies-and-tools).
@@ -83,6 +85,15 @@ Click a step to open it. Its header shows the status, the exit code, the duratio
 **Details** shows the workflow and the version or commit it ran, the status and number of attempts, how it was triggered, the request and who approved it (for request workflows), the workflow's tags, the runner pool, the queued, started and completed times, the error if it failed, and the **Run ID**.
 
 **Inputs** shows the values the run was started with: **Form values** for a request, or **Runtime variables** for a job run started manually or by API. Password fields are masked. It also lists the workflow's variable collections and workflow variables. Those two sections show the workflow's current configuration, not a snapshot of what this run received. Secret values are never shown.
+
+### Related runs
+
+When workflows trigger each other, their run pages link up:
+
+- A run started by another workflow shows **Triggered by**: **Workflow ·** the parent workflow, the step that started it, and **requested originally by** the person who started the first run in the chain. That person is shown for reference only; nobody is recorded as having started the run.
+- A run that triggered others has a **Related runs** row listing each child run or request, with its status, the step that started it, whether the step waited and how the child concluded, and whether it was auto-approved.
+
+The API returns the same links as `parent` and `children` on [`GET runs/{id}/`](/reference/api/runs#parent-and-children). See [Trigger other workflows](/guides/workflow-orchestration#run-links).
 
 ## Checks
 
@@ -119,7 +130,7 @@ When a run has several attempts, an attempt menu in the header lets you switch b
 
 ## Cancel a run
 
-Click **Cancel** on a **Queued** run to stop it before a runner picks it up, or on a run that **Needs approval** to end it without a decision. You can also cancel from the row's action in the Runs list. A run that is **Running** can't be cancelled.
+Click **Cancel** on a **Queued** run to stop it before a runner picks it up, on a run that **Needs approval** to end it without a decision, or on a run that is **Waiting on workflow**. Cancelling a waiting run also cancels the child it waits on, if that child is still queued or waiting for approval and you could cancel it yourself; a child that is already running continues. You can also cancel from the row's action in the Runs list. A run that is **Running** can't be cancelled.
 
 ## Who can do what
 

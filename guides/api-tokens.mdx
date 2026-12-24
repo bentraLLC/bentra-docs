@@ -12,6 +12,7 @@ A personal access token lets a script, a CI pipeline or an AI agent call Bentra 
 - A token belongs to one organization. Create a separate token in each organization you work in.
 - You see and manage only your own tokens.
 - On Free, an organization has one active personal token, shared across all its members. Paid plans have no limit. AI agents connected through the [MCP server](/ai/mcp-server) don't use it up.
+- Each token has its own request budget, set by your plan: an hourly limit and a burst cap per minute. The organization also has an hourly limit for all its tokens together. See [Rate limits](/reference/api/rate-limits).
 
 ## Create a token
 

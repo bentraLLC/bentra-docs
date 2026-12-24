@@ -29,10 +29,11 @@ Every member can read it. `license_key` is only included for callers with `org.m
     {"key": "portal", "label": "The request portal", "enabled": false, "available_on": "business"},
     {"key": "portal_branding", "label": "Request portal branding", "enabled": false, "available_on": "business"}
   ],
-  "limits": {"max_orgs": 1, "max_users": 10, "max_requesters": 0, "max_workflows": null, "max_runners": 5,
+  "limits": {"max_orgs": 1, "max_users": 10, "max_requesters": 0, "max_workflows": 50, "max_runners": 5,
              "max_runner_pools": 1, "max_active_schedules": 20, "max_api_tokens": null,
-             "log_retention_days": 14, "audit_retention_days": 90, "api_requests_per_minute": 1200,
-             "max_concurrent_runs": 5},
+             "log_retention_days": 14, "audit_retention_days": 90, "max_concurrent_runs": 3,
+             "api_token_requests_per_hour": 5000, "api_token_burst_per_minute": 200,
+             "api_org_requests_per_hour": 15000},
   "limits_base": {"max_runners": 3},
   "usage": {"users": 6, "requesters": 0, "workflows": 12, "runs_this_month": 1200,
             "concurrent_runs": 2, "active_schedules": 4, "runners": 3, "runner_pools": 1,
@@ -50,6 +51,7 @@ Every member can read it. `license_key` is only included for callers with `org.m
 ```
 
 - A `null` limit means unlimited. `0` means the plan doesn't include it: `max_requesters` without the portal.
+- `api_token_requests_per_hour`, `api_token_burst_per_minute` and `api_org_requests_per_hour` are the API rate limits. They are never `null`. See [Rate limits](/reference/api/rate-limits).
 - `users` are platform users (owners, admins and members); `requesters` are the portal-only members.
 - `concurrent_runs` is how many runs are executing now. `runs_this_month` is a statistic; no plan limits it.
 - `limits_base` lists only the limits your account has raised above the plan, with the plan's own value. Here the plan includes 3 runners and the account added 2.
@@ -69,7 +71,7 @@ Organizations that share this organization's account. Needs `org.manage_settings
 
 ## `POST account/organizations/`
 
-`{"name": "Acme EU"}`. Owners and admins of an organization on a Business (up to 3 organizations) or Enterprise (unlimited) account can use it. The caller becomes the new organization's owner. `201` with `{"organization": {...}}`, `409` with `code: "plan_limit_reached"` when the account is full or the plan allows one organization, and `403` for members.
+`{"name": "Acme EU"}`. Owners and admins of an organization on a Business (up to 3 organizations) or Enterprise (the number in the contract) account can use it. The caller becomes the new organization's owner. `201` with `{"organization": {...}}`, `409` with `code: "plan_limit_reached"` when the account is full or the plan allows one organization, and `403` for members.
 
 ---
 

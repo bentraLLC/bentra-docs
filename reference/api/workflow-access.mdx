@@ -2,7 +2,7 @@
 title: "Workflow access"
 ---
 
-Who approves a request workflow's submissions, who has which role on a workflow, and which workspaces can see its form.
+Who approves a request workflow's submissions, who has which role on a workflow, which workspaces can see its form, and which workflows may trigger it.
 
 | Method | Path | Scope | MCP tool |
 |---|---|---|---|
@@ -16,6 +16,11 @@ Who approves a request workflow's submissions, who has which role on a workflow,
 | `GET` | `workflows/{id}/form-visibility/` | `read:workflows` | `get_form_visibility` |
 | `POST` | `workflows/{id}/form-visibility/` | `manage:workflow_access` | `share_form_with_workspace` |
 | `DELETE` | `workflows/{id}/form-visibility/{entry_id}/` | `manage:workflow_access` | `unshare_form_with_workspace` |
+| `GET` | `workflows/{id}/workflow-triggers/` | `read:workflows` | |
+| `PUT` | `workflows/{id}/workflow-triggers/` | `manage:workflow_access` | |
+| `POST` | `workflows/{id}/workflow-triggers/grants/` | `manage:workflow_access` | |
+| `PATCH` | `workflows/{id}/workflow-triggers/grants/{grant_id}/` | `manage:workflow_access` | |
+| `DELETE` | `workflows/{id}/workflow-triggers/grants/{grant_id}/` | `manage:workflow_access` | |
 
 ---
 
@@ -136,3 +141,62 @@ A request workflow's form is visible in its own workspace, in all workspaces, or
 ### `DELETE workflows/{id}/form-visibility/{entry_id}/`
 
 Returns `204`.
+
+---
+
+## Workflow triggers
+
+Which other workflows may start this one with a [`trigger_workflow` step](/guides/workflow-orchestration). `{id}` is the target. Triggers are off until `accepts_workflow_triggers` is turned on, and then only the workflows with a grant may trigger it. Workflows in other organizations never can.
+
+**Permission:** `workflow.view` to read; `workflow.manage_permissions` on the target to change. Granting a source also needs `workflow.view` on the source.
+
+### `GET workflows/{id}/workflow-triggers/`
+
+```json
+{
+  "success": true,
+  "accepts_workflow_triggers": true,
+  "scope": "workspace",
+  "grants": [
+    {"id": "…", "source": {"id": "…", "slug": "create-group", "name": "Create group",
+                           "workflow_type": "job", "status": "active",
+                           "workspace": "Identity", "workspace_id": "…"},
+     "allow_auto_approve": false, "granted_by": "alice", "created_at": "2026-12-01T09:00:00+00:00",
+     "active": true, "reason": ""}
+  ],
+  "can_manage": true,
+  "auto_approve_supported": false,
+  "can_allow_auto_approve": false,
+  "triggers_supported": true
+}
+```
+
+`scope` is `workspace` (sources from the target's workspace only) or `organization` (any workspace in the organization). A grant is `active` when it applies now; when it doesn't, for example because triggers are off or the scope no longer includes the source's workspace, `reason` says why. `can_manage` says whether you can change the settings. `auto_approve_supported` is true for a request workflow; `can_allow_auto_approve` says whether you, with this token, may turn auto-approve on; `triggers_supported` is false for an Infrastructure workflow, which can't be a target.
+
+### `PUT workflows/{id}/workflow-triggers/`
+
+```json
+{"accepts_workflow_triggers": true, "scope": "organization"}
+```
+
+Either key can be left out to keep its value. Returns the settings, as `GET` does. `400` with the reason in `error` for an invalid value.
+
+### `POST workflows/{id}/workflow-triggers/grants/`
+
+```json
+{"source_id": "…", "allow_auto_approve": false}
+```
+
+Authorizes the workflow `source_id` to trigger this one. `allow_auto_approve` lets the source's `trigger_workflow` step approve its request automatically, and is only allowed when the target is a request workflow. Setting it to `true` skips approval, so it also needs the **Skip approval** permission on the target and a token with the `skip:workflow_approval` scope; an AI agent's token never has that scope. Infrastructure workflows can't be targets.
+
+**Response** `201`: `{"success": true, "grant": {…}}`. **Errors:** `404` when there's no such workflow in the organization or you can't view it; `403` when `allow_auto_approve` is `true` without the **Skip approval** permission or the `skip:workflow_approval` scope; `400` with the reason in `error`, for example `allow_auto_approve` on a job or an Infrastructure target.
+
+### `PATCH workflows/{id}/workflow-triggers/grants/{grant_id}/`
+
+`{"allow_auto_approve": true}`. Returns `{"success": true, "grant": {…}}`. `404` for an unknown grant. Turning auto-approve on needs the same permission and scope as on create (`403` otherwise); turning it off doesn't.
+
+### `DELETE workflows/{id}/workflow-triggers/grants/{grant_id}/`
+
+Revokes the grant. Returns `{"success": true}`.
+
+Each change is recorded in the audit log as `workflow.trigger_settings_changed`, `workflow.trigger_grant_created`, `workflow.trigger_grant_updated` or `workflow.trigger_grant_revoked`.

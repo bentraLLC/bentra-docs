@@ -1,0 +1,108 @@
+---
+title: "Rate limits"
+description: "How many API and MCP calls each plan allows, how they are counted, and what to do when you reach a limit."
+---
+
+Bentra limits how many API calls a token and an organization can make. The limits apply to API token and MCP calls. Using the app in a browser doesn't spend them.
+
+## Limits by plan
+
+| | Free | Team | Business | Enterprise |
+|---|---|---|---|---|
+| Requests per hour, per token | 1,000 | 5,000 | 5,000 | 10,000 |
+| Burst per minute, per token | 60 | 200 | 200 | 500 |
+| Requests per hour, per organization | 1,000 | 15,000 | 30,000 | 60,000 |
+
+Three limits apply together, and a request must fit all three:
+
+- **Per token, per hour**: how many requests one token can make in the last 60 minutes.
+- **Burst, per token**: how many requests one token can make in the last 60 seconds.
+- **Per organization, per hour**: how many requests all the organization's tokens can make together in the last 60 minutes.
+
+The windows slide. They cover the last 60 minutes or the last 60 seconds, and don't reset on the hour.
+
+[`GET plan/`](/reference/api/plan) returns your organization's limits as `api_token_requests_per_hour`, `api_token_burst_per_minute` and `api_org_requests_per_hour`.
+
+## How requests are counted
+
+| Client | Counted |
+|---|---|
+| Personal access token | Per token |
+| AI agent connected through the [MCP server](/ai/mcp-server) | One client per connection, in each organization it works in. Its short-lived tokens share one budget. |
+| [Service principal](/account/service-principals) token | Per token |
+| [Account API token](/account/api#account-api-tokens) (`bat_`) | Per token, at the Enterprise rates |
+
+- **Runner tokens** have their own separate budget. See [Rate limits](/runners/network#rate-limits) in the runner network page.
+- **Some actions have their own limit** as well, such as 30 invitations an hour. The endpoint's page says so.
+
+## Headers
+
+Every API response to a token carries these headers:
+
+| Header | Meaning |
+|---|---|
+| `X-RateLimit-Limit` | The token's hourly limit |
+| `X-RateLimit-Remaining` | Requests the token has left in the current hour window |
+| `X-RateLimit-Reset` | Unix time, in seconds, when the window will have room again |
+
+```
+X-RateLimit-Limit: 5000
+X-RateLimit-Remaining: 4212
+X-RateLimit-Reset: 1798761600
+```
+
+The headers describe the token's hourly limit only. The burst cap or the organization's limit can still refuse a call while `X-RateLimit-Remaining` is above zero.
+
+## The 429 response
+
+A call over a limit gets HTTP `429` with a `Retry-After` header, in seconds, and this body:
+
+```json
+{"error": "Rate limit exceeded: 5,000 requests per hour for this token. Try again in 12 minutes.",
+ "code": "throttled", "scope": "token", "limit": 5000, "retry_after": 720}
+```
+
+| Field | Meaning |
+|---|---|
+| `code` | Always `throttled` |
+| `scope` | Which limit was reached. See below. |
+| `limit` | The value of that limit |
+| `retry_after` | Seconds to wait, the same as the `Retry-After` header |
+
+| `scope` | Limit reached |
+|---|---|
+| `token` | The token's requests per hour |
+| `burst` | The token's requests per minute |
+| `organization` | The organization's requests per hour, all tokens together |
+
+## Handling limits
+
+- **Read the headers.** Slow down before `X-RateLimit-Remaining` reaches zero.
+- **On `429`, wait.** Wait the `Retry-After` seconds, then retry with exponential backoff and jitter.
+- **Spread scheduled jobs out.** Jobs that all start on the hour spend the burst cap and the organization's limit at the same moment.
+- **Use one token per integration.** Each one then has its own budget, and one busy script doesn't slow the others. They still share the organization's limit.
+
+```python
+import random
+import time
+
+import requests
+
+MAX_ATTEMPTS = 5
+MAX_BACKOFF_SECONDS = 60
+
+
+def call(method, url, **kwargs):
+    for attempt in range(MAX_ATTEMPTS):
+        response = requests.request(method, url, **kwargs)
+        if response.status_code != 429:
+            return response
+        retry_after = int(response.headers.get("Retry-After", 1))
+        backoff = min(2 ** attempt, MAX_BACKOFF_SECONDS)
+        time.sleep(retry_after + random.uniform(0, backoff))
+    raise RuntimeError(f"Still rate limited after {MAX_ATTEMPTS} attempts")
+```
+
+## Raising a limit
+
+Email [sales@bentralabs.com](mailto:sales@bentralabs.com). A large increase may change the price. Enterprise limits are set in the contract.

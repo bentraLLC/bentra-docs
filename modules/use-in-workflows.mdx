@@ -3,7 +3,7 @@ title: "Use modules in workflows"
 description: "Call a module action from a workflow step, pass inputs and credentials, and read outputs."
 ---
 
-A workflow step runs a script (`run`), calls a module action (`module`) or triggers a [GitHub Actions workflow](/reference/workflow-syntax#github-actions-steps).
+A workflow step runs a script (`run`), calls a module action (`module`), triggers a [GitHub Actions workflow](/reference/workflow-syntax#github-actions-steps) or triggers [another Bentra workflow](/guides/workflow-orchestration) (`trigger_workflow`).
 
 ```yaml
 name: "Check and record a service"

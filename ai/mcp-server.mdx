@@ -24,6 +24,8 @@ The first time the agent calls Bentra, your browser opens and you sign in with y
 
 Each connected agent appears under **Settings → API Access → Connected AI agents**. Disconnecting one signs it out, and it has to ask you again to reconnect.
 
+Each connection counts as one API client: its short-lived tokens share one request budget, set by your plan. A local server uses the budget of its personal token. See [Rate limits](/reference/api/rate-limits).
+
 If you belong to several organizations, tell the agent which one to use, or let it call `list_organizations`.
 
 ### Local server with a personal token

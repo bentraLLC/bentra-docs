@@ -36,9 +36,9 @@ Personal tokens carry `*` (all scopes). Delegated tokens carry the named scopes,
 
 | Scope | Allows |
 |---|---|
-| `read:workflows` | View workflows, settings, files, approvers, form visibility. |
+| `read:workflows` | View workflows, settings, files, approvers, form visibility, workflow trigger settings. |
 | `edit:workflows` | Create workflows, change their details and settings, edit files, publish versions. |
-| `manage:workflow_access` | Change approvers, workflow roles and form visibility. |
+| `manage:workflow_access` | Change approvers, workflow roles, form visibility and which workflows may trigger a workflow. |
 | `read:variables` / `edit:variables` | View or change variable collections and workflow variables. |
 | `read:runs` / `manage:runs` | View runs; re-run or cancel them. |
 | `read:modules` / `manage:modules` | View the module registry: modules, their source and actions. Register, change and refresh modules. |
@@ -89,13 +89,16 @@ Some workflow and request endpoints still answer `{"success": false, "error": ".
 | `403` | Missing scope or permission | `forbidden` or `permission_denied` |
 | `404` | Doesn't exist, or you can't see it | `not_found` |
 | `409` | Not allowed in the object's current state (e.g. workflow paused), or a limit reached | `conflict`, or a specific one such as `plan_limit_reached` |
-| `429` | Rate limited | `throttled` |
+| `429` | Rate limited. See [Rate limits](/reference/api/rate-limits) | `throttled`, with `scope`, `limit` and `retry_after` |
 | `502` | The VCS provider returned an error | `upstream_error` |
+
+**Rate limits.** Every response to a token carries `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`. Over a limit, the call gets `429` with a `Retry-After` header. See [Rate limits](/reference/api/rate-limits).
 
 **Naming people and groups.** Where a body takes a `user`, pass a user id, username or email of a member of the organization. Where it takes a `group`, pass the group's id or name.
 
 ## Resources
 
+- [Rate limits](/reference/api/rate-limits): limits by plan, headers, the `429` response
 - [Organization](/reference/api/organization): connectors, repositories, branches and tags, runner pools, portal branding
 - [Administration](/reference/api/administration): organization details, members, invitations, workspaces, groups
 - [Workflows](/reference/api/workflows): create (local or repo-backed), details, settings, schedule, status
